@@ -1,0 +1,77 @@
+/* Design tokens: every color, type size and spacing step used on the site. */
+:root {
+  color-scheme: dark;
+
+  /* Color. Text colors are 4.5:1 or better on both backgrounds. */
+  --bg: #050509;
+  --surface: #0b0b13;
+  --text: #f1f0f7;
+  --muted: #adabbf;
+  --faint: #85839a;
+  --line: #22212f;
+  --control: #65637d;
+  --violet: #a08bff; /* labels and marks; blue is kept for actions */
+  --accent: #70a5ff;
+  --accent-hover: #93bbff;
+  --on-accent: #050509;
+  --nav-bg: rgb(5 5 9 / 0.86);
+
+  /* Project categories */
+  --cat-nlp: #b794f6;
+  --cat-cv: #4ecba0;
+  --cat-data: #f0a94b;
+  --cat-game: #f47bb0;
+
+  /* Type */
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Syncopate", "Inter", system-ui, sans-serif;
+  --text-label: 0.75rem;
+  --text-xs: 0.8125rem;
+  --text-sm: 0.875rem;
+  --text-base: clamp(1rem, 0.97rem + 0.13vw, 1.0625rem);
+  --text-md: 1.125rem;
+  --text-lg: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
+  --text-xl: clamp(1.25rem, 1rem + 1.1vw, 1.875rem);
+  --text-2xl: clamp(2rem, 1.5rem + 2.2vw, 3.25rem);
+  --measure: 62ch;
+
+  /* Spacing */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+  --section: clamp(4.5rem, 8vw, 7rem);
+
+  /* Sizing */
+  --page: 72rem;
+  --page-wide: 84rem;
+  --gutter: clamp(1rem, 4vw, 2rem);
+  --nav-height: 4rem;
+  --target: 2.75rem; /* 44px: smallest interactive target */
+  --radius: 0.25rem;
+
+  --ease: 0.2s ease;
+}
+
+/* Printed copies: dark ink on white paper. */
+@media print {
+  :root {
+    color-scheme: light;
+    --bg: #fff;
+    --surface: #fff;
+    --text: #14171a;
+    --muted: #434b5a;
+    --faint: #5b6475;
+    --line: #cfd4dc;
+    --violet: #5a3fd0;
+    --accent: #2446c4;
+    --cat-nlp: #6a32c9;
+    --cat-cv: #0a7552;
+    --cat-data: #9a5304;
+    --cat-game: #b81d62;
+  }
+}

@@ -1,0 +1,44 @@
+.contact { position: relative; overflow: hidden; }
+.contact .wrap { position: relative; }
+.contact-planet {
+  position: absolute;
+  top: 50%;
+  right: max(-8rem, calc(50% - 46rem));
+  width: clamp(24rem, 42vw, 38rem);
+  transform: translateY(-50%);
+}
+
+.contact-title {
+  text-transform: uppercase;
+  max-width: 20em;
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 0.9rem + 1.8vw, 2.375rem);
+  font-weight: 400;
+  letter-spacing: -0.04em;
+  line-height: 1.35;
+}
+.contact-text { max-width: 52ch; margin-top: var(--space-4); color: var(--muted); font-size: var(--text-md); }
+.contact-email {
+  display: inline-block;
+  margin-top: var(--space-6);
+  padding-block: var(--space-2);
+  color: var(--accent);
+  font-size: clamp(1.25rem, 0.75rem + 2.4vw, 2.25rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.25em;
+  user-select: text;
+}
+.contact-email:hover { color: var(--accent-hover); }
+.contact-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-top: var(--space-4); }
+.contact-status { min-height: 1.6em; margin-top: var(--space-2); color: var(--text); font-size: 0.9375rem; }
+.contact-links { margin-top: var(--space-1); }
+
+@media (max-width: 960px) {
+  .contact-planet { display: none; }
+}
+@media (max-width: 360px) {
+  .contact-actions .btn { width: 100%; }
+}

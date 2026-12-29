@@ -1,1310 +1,506 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Patrick Kim — Data Science</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<style>
-  :root{
-    --bg: #F7F7F4;
-    --bg-panel: #FFFFFF;
-    --ink: #14171A;
-    --slate: #62697A;
-    --slate-light: #9AA0AC;
-    --line: #E3E3DE;
-    --accent: #3450E0;
-    --accent-soft: #EEF0FD;
-    --cat-nlp: #7B3FE4;
-    --cat-nlp-soft: #F2ECFD;
-    --cat-cv: #0E9A6C;
-    --cat-cv-soft: #E7F8F1;
-    --cat-data: #D97706;
-    --cat-data-soft: #FDF1E0;
-    --cat-game: #DB2777;
-    --cat-game-soft: #FCE9F2;
-  }
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Patrick Kim — ML Researcher &amp; Student Developer</title>
+  <meta name="description" content="Patrick Kim is a student ML researcher at Kean University and The Peddie School. Co-creator of AskWatt and Radiant. Comparing models to see what actually works.">
+  <link rel="canonical" href="https://realpkim-gif.github.io/">
+  <meta name="theme-color" content="#050509">
 
-  *{ box-sizing:border-box; margin:0; padding:0; }
-  html{ scroll-behavior:smooth; }
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://realpkim-gif.github.io/">
+  <meta property="og:title" content="Patrick Kim — ML Researcher &amp; Student Developer">
+  <meta property="og:description" content="I build and compare ML models to see what actually works.">
+  <meta property="og:image" content="https://realpkim-gif.github.io/assets/images/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Patrick Kim, ML researcher and student developer, above a violet planet">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Patrick Kim — ML Researcher &amp; Student Developer">
+  <meta name="twitter:description" content="I build and compare ML models to see what actually works.">
+  <meta name="twitter:image" content="https://realpkim-gif.github.io/assets/images/og.png">
 
-  body{
-    background:var(--bg);
-    color:var(--ink);
-    font-family:'Inter', sans-serif;
-    line-height:1.55;
-    -webkit-font-smoothing:antialiased;
-    overflow-x:hidden;
-  }
+  <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 
-  #bg, #fg{
-    position:fixed; inset:0;
-    width:100%; height:100%;
-    pointer-events:none;
-  }
-  #bg{ z-index:0; }
-  #fg{ z-index:4; }
-  header, main, footer{ position:relative; z-index:1; }
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;family=Syncopate&amp;display=swap">
 
-  .reveal{ opacity:0; transform:translateY(24px); transition:opacity 0.7s cubic-bezier(0.16,1,0.3,1), transform 0.7s cubic-bezier(0.16,1,0.3,1); }
-  .reveal.is-visible{ opacity:1; transform:translateY(0); }
-  .reveal-item{ opacity:0; transform:translateY(16px); transition:opacity 0.6s cubic-bezier(0.16,1,0.3,1), transform 0.6s cubic-bezier(0.16,1,0.3,1); }
-  .is-visible .reveal-item{ opacity:1; transform:translateY(0); }
-  .is-visible .reveal-item:nth-child(2){ transition-delay:0.08s; }
-  .is-visible .reveal-item:nth-child(3){ transition-delay:0.16s; }
-  .is-visible .reveal-item:nth-child(4){ transition-delay:0.24s; }
-  .is-visible .reveal-item:nth-child(5){ transition-delay:0.32s; }
-  .is-visible .reveal-item:nth-child(6){ transition-delay:0.40s; }
+  <!-- Order matters: tokens, base, layout, components, then sections. -->
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/sections/hero.css">
+  <link rel="stylesheet" href="css/sections/about.css">
+  <link rel="stylesheet" href="css/sections/work.css">
+  <link rel="stylesheet" href="css/sections/skills.css">
+  <link rel="stylesheet" href="css/sections/contact.css">
 
-  /* ---------- ENTRANCE MOTION ---------- */
-  @keyframes rise-in{
-    from{ opacity:0; transform:translateY(12px); }
-    to{ opacity:1; transform:translateY(0); }
-  }
-  .hero-enter > *{
-    opacity:0;
-    animation:rise-in 0.5s cubic-bezier(0.16,1,0.3,1) forwards;
-  }
-  .hero-enter > *:nth-child(1){ animation-delay:0.05s; }
-  .hero-enter > *:nth-child(2){ animation-delay:0.13s; }
-  .hero-enter > *:nth-child(3){ animation-delay:0.21s; }
-  .hero-enter > *:nth-child(4){ animation-delay:0.29s; }
-  .hero .chart-card{
-    opacity:0;
-    animation:rise-in 0.5s cubic-bezier(0.16,1,0.3,1) forwards 0.37s;
-  }
-  .stagger .proj{ opacity:0; }
-  .stagger.is-visible .proj{
-    animation:rise-in 0.5s cubic-bezier(0.16,1,0.3,1) forwards;
-  }
-  .stagger.is-visible .proj:nth-child(2){ animation-delay:0.07s; }
-  .stagger.is-visible .proj:nth-child(3){ animation-delay:0.14s; }
-  .stagger.is-visible .proj:nth-child(4){ animation-delay:0.21s; }
-  .stagger.is-visible .proj:nth-child(5){ animation-delay:0.28s; }
-  .stagger.is-visible .proj:nth-child(6){ animation-delay:0.35s; }
-  .stagger.is-visible .proj:nth-child(7){ animation-delay:0.42s; }
+  <!-- Page features first: they need no library, so a slow CDN cannot delay them. -->
+  <script defer src="js/navigation.js"></script>
+  <script defer src="js/contact.js"></script>
+  <script defer src="js/takes.js"></script>
+  <script defer src="js/background.js"></script>
 
-  @media (prefers-reduced-motion: reduce){
-    *{ animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important; }
-  }
+  <!-- Motion libraries, then the files that use them. All optional. -->
+  <script defer src="https://cdn.jsdelivr.net/npm/lenis@1.3.32/dist/lenis.min.js" integrity="sha384-RQrdVij4tV17GVCNldm7ZbzebBRU7iihAQXwoA4F85FcNnzI8ONL7CQz4U/GWj1D" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js" integrity="sha384-3vCAhD+a3BOliP3QqjQINn6ZWiZxoqu0WFxX5ZQZgqekDZuSb1mJBrrLMmu94H8f" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js" integrity="sha384-H2WL1iy/jKQQ7MTHU2hskZKNHTYWWD/KgKE1vCNnaWY8An2ESTh23KN/fTp8XS3j" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/vanilla-tilt@1.8.1/dist/vanilla-tilt.min.js" integrity="sha384-0k1dj5tm+KUH/4vkNk/i90XsjDA8Ltmt+ybcrFoH4t0dgv/WZsPpVBnkhcroX8UL" crossorigin="anonymous"></script>
+  <script defer src="js/scroll.js"></script>
+  <script defer src="js/reveal.js"></script>
+  <script defer src="js/tilt.js"></script>
 
-  a{ color:inherit; text-decoration:none; }
-  a:focus-visible, button:focus-visible{ outline:2px solid var(--accent); outline-offset:3px; border-radius:2px; }
-
-  .wrap{ max-width:1040px; margin:0 auto; padding:0 32px; }
-
-  /* ---------- NAV ---------- */
-  header{
-    position:sticky; top:0; z-index:10;
-    background:rgba(247,247,244,0.88);
-    backdrop-filter:blur(8px);
-    border-bottom:1px solid var(--line);
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "Patrick Kim",
+    "url": "https://realpkim-gif.github.io/",
+    "jobTitle": "Machine Learning Researcher",
+    "affiliation": [
+      { "@type": "CollegeOrUniversity", "name": "Kean University" },
+      { "@type": "HighSchool", "name": "The Peddie School" }
+    ],
+    "knowsAbout": ["Machine learning", "Natural language processing", "Large language models", "Computer vision"],
+    "sameAs": [
+      "https://github.com/realpkim-gif",
+      "https://www.linkedin.com/in/patrick-kim-10852a413"
+    ]
   }
-  nav{
-    display:flex; align-items:center; justify-content:space-between;
-    padding:20px 32px; max-width:1040px; margin:0 auto;
-  }
-  .logo{
-    font-family:'JetBrains Mono', monospace;
-    font-size:14px; font-weight:500;
-    letter-spacing:-0.02em;
-  }
-  .logo span{ color:var(--accent); }
-  .nav-links{ display:flex; gap:10px; font-size:14px; color:var(--slate); }
-  .nav-links a{
-    padding:7px 13px;
-    border-radius:8px;
-    transition:color 0.18s ease, background 0.18s ease;
-  }
-  .nav-links a:hover{ color:var(--ink); background:rgba(20,23,26,0.06); }
-
-  /* ---------- HERO ---------- */
-  /* ---------- INTRO (name + DNN scrollytelling) ---------- */
-  .intro-stage{ height:195vh; }
-  .intro-pin{
-    position:sticky; top:0; height:100vh;
-    display:flex; align-items:center; justify-content:center;
-    overflow:hidden;
-  }
-  .intro-name{ position:relative; z-index:2; text-align:center; will-change:opacity, transform, filter; }
-  .big-name{
-    font-size:clamp(56px, 11vw, 150px);
-    font-weight:700;
-    letter-spacing:-0.035em;
-    line-height:1.02;
-  }
-  .big-sub{
-    font-family:'JetBrains Mono', monospace;
-    font-size:clamp(12px, 1.5vw, 16px);
-    letter-spacing:0.08em;
-    color:var(--slate);
-    margin-top:20px;
-  }
-  html.lenis{ scroll-behavior:auto; }
-
-  .section-head h2{ overflow:hidden; }
-  .section-head h2 .ch{ display:inline-block; white-space:pre; }
-  @media (max-width: 760px), (prefers-reduced-motion: reduce){
-    .intro-stage{ height:auto; }
-    .intro-pin{ position:static; height:auto; padding:120px 0 40px; }
-  }
-
-  .hero{
-    width:100%;
-    min-height:70vh;
-    padding:48px 0 56px;
-    display:grid;
-    grid-template-columns:1.1fr 0.9fr;
-    gap:56px;
-    align-items:center;
-    will-change:opacity, transform, filter;
-  }
-  .scroll-hint{
-    position:absolute; left:50%; bottom:26px; transform:translateX(-50%);
-    font-family:'JetBrains Mono', monospace;
-    font-size:11px; letter-spacing:0.08em; color:var(--slate-light);
-    animation:hint-bob 2.2s ease-in-out infinite;
-  }
-  @keyframes hint-bob{ 0%,100%{ transform:translateX(-50%) translateY(0); } 50%{ transform:translateX(-50%) translateY(6px); } }
-  @media (max-width: 760px){
-    .scroll-hint{ display:none; }
-  }
-  .eyebrow{
-    font-family:'JetBrains Mono', monospace;
-    font-size:12.5px;
-    color:var(--accent);
-    letter-spacing:0.04em;
-    display:flex; align-items:center; gap:8px;
-    margin-bottom:22px;
-  }
-  .eyebrow::before{
-    content:''; width:7px; height:7px; border-radius:50%;
-    background:var(--accent);
-  }
-  h1{
-    font-weight:700;
-    font-size:clamp(34px, 4.6vw, 52px);
-    line-height:1.12;
-    letter-spacing:-0.025em;
-    margin-bottom:22px;
-  }
-  h1 span{ color:var(--accent); }
-  .hero p{
-    color:var(--slate);
-    font-size:16.5px;
-    max-width:440px;
-    margin-bottom:32px;
-  }
-  .hero-actions{ display:flex; gap:14px; flex-wrap:wrap; }
-  .btn{
-    padding:12px 22px;
-    border-radius:6px;
-    font-size:14px;
-    font-weight:500;
-    transition:all 0.15s ease;
-    border:1px solid transparent;
-    display:inline-block;
-  }
-  .btn-primary{ background:var(--ink); color:#fff; }
-  .btn-primary:hover{ background:var(--accent); }
-  .btn-ghost{ border-color:var(--line); color:var(--ink); }
-  .btn-ghost:hover{ border-color:var(--ink); }
-
-  /* ---------- CHART SIGNATURE ---------- */
-  .chart-card{
-    background:var(--bg-panel);
-    border:1px solid var(--line);
-    border-radius:10px;
-    padding:22px 22px 16px;
-    box-shadow:0 1px 2px rgba(20,23,26,0.03);
-    transition:transform 0.25s ease, box-shadow 0.25s ease;
-  }
-  .chart-card:hover{
-    transform:translateY(-3px);
-    box-shadow:0 14px 28px rgba(20,23,26,0.08);
-  }
-  .chart-head{
-    display:flex; justify-content:space-between; align-items:baseline;
-    margin-bottom:12px;
-    font-family:'JetBrains Mono', monospace;
-  }
-  .chart-head .title{
-    font-family:'Inter', sans-serif;
-    font-size:16px; font-weight:600;
-    color:var(--ink);
-  }
-
-  /* ---------- SECTION HEADS ---------- */
-  section{ padding:160px 0; border-top:1px solid var(--line); }
-  .section-head{
-    display:flex; align-items:baseline; gap:14px;
-    margin-bottom:40px;
-  }
-  .section-num{
-    font-family:'JetBrains Mono', monospace;
-    font-size:12px; color:var(--slate-light);
-  }
-  .section-head h2{
-    font-weight:600;
-    font-size:24px;
-    letter-spacing:-0.015em;
-  }
-
-  /* ---------- ABOUT ---------- */
-  .about-grid{
-    display:grid;
-    grid-template-columns:1fr 1fr;
-    gap:48px;
-  }
-  .about-grid p{ color:var(--slate); font-size:15.5px; margin-bottom:16px; }
-  .focus-tags{ display:flex; flex-direction:column; gap:14px; }
-  .focus-tags .label{
-    font-family:'JetBrains Mono', monospace;
-    font-size:11px; color:var(--slate-light);
-    text-transform:uppercase; letter-spacing:0.06em;
-    margin-bottom:2px;
-  }
-  .focus-tags .pills{ display:flex; flex-wrap:wrap; gap:10px; }
-  .pill{
-    display:flex; align-items:center; gap:8px;
-    padding:9px 14px;
-    border-radius:20px;
-    font-size:13.5px; font-weight:500;
-    border:1px solid var(--line);
-    background:var(--bg-panel);
-    transition:transform 0.15s ease, box-shadow 0.15s ease;
-  }
-  .pill:hover{ transform:translateY(-2px); box-shadow:0 8px 16px rgba(20,23,26,0.06); }
-  .pill{ transition-duration:0.12s; }
-  .pill .dot{ width:8px; height:8px; border-radius:50%; }
-  .pill[data-cat="nlp"] .dot{ background:var(--cat-nlp); }
-  .pill[data-cat="cv"] .dot{ background:var(--cat-cv); }
-  .pill[data-cat="data"] .dot{ background:var(--cat-data); }
-  .pill[data-cat="game"] .dot{ background:var(--cat-game); }
-
-  /* ---------- PROJECTS ---------- */
-  .proj-list{ display:flex; flex-direction:column; }
-  .proj{
-    display:grid;
-    grid-template-columns:110px 1fr auto;
-    gap:24px;
-    align-items:start;
-    padding:30px 0;
-    border-bottom:1px solid var(--line);
-    transition:padding-left 0.2s ease;
-  }
-  .proj:hover{ padding-left:8px; }
-  .proj:last-child{ border-bottom:none; }
-  .proj-tag{
-    font-family:'JetBrains Mono', monospace;
-    font-size:11.5px;
-    color:var(--accent);
-    background:var(--accent-soft);
-    padding:5px 9px;
-    border-radius:5px;
-    width:fit-content;
-    white-space:nowrap;
-  }
-  .proj-tag[data-cat="nlp"]{ color:var(--cat-nlp); background:var(--cat-nlp-soft); }
-  .proj-tag[data-cat="cv"]{ color:var(--cat-cv); background:var(--cat-cv-soft); }
-  .proj-tag[data-cat="game"]{ color:var(--cat-game); background:var(--cat-game-soft); }
-  .proj-body h3{ font-size:17px; font-weight:600; margin-bottom:6px; }
-  .proj-body h3 a{ transition:color 0.15s ease; }
-  .proj-body h3 a:hover{ color:var(--accent); }
-  .proj-body p{ color:var(--slate); font-size:14px; max-width:520px; }
-  .proj-link{
-    display:inline-flex; align-items:center; gap:4px;
-    font-family:'JetBrains Mono', monospace;
-    font-size:12px;
-    color:var(--slate);
-    margin-top:10px;
-  }
-  .proj-link:hover{ color:var(--accent); }
-  .proj-metric{
-    font-family:'JetBrains Mono', monospace;
-    font-size:13px; color:var(--ink);
-    text-align:right;
-    white-space:nowrap;
-  }
-  .proj-metric span{ display:block; font-size:10.5px; color:var(--slate-light); margin-top:2px; }
-
-  /* ---------- SKILLS ---------- */
-  .skill-matrix{
-    display:grid;
-    grid-template-columns:repeat(auto-fill, minmax(200px, 1fr));
-    gap:1px;
-    background:var(--line);
-    border:1px solid var(--line);
-    border-radius:8px;
-    overflow:hidden;
-  }
-  .skill-cell{
-    background:var(--bg-panel);
-    padding:26px 24px;
-    transition:background 0.12s ease;
-  }
-  .skill-cell:hover{ background:var(--accent-soft); }
-  .skill-cell .cat{
-    font-family:'JetBrains Mono', monospace;
-    font-size:10.5px; color:var(--slate-light);
-    text-transform:uppercase; letter-spacing:0.05em;
-    margin-bottom:8px;
-  }
-  .skill-cell .items{ font-size:13.5px; color:var(--ink); line-height:1.7; }
-
-  /* ---------- THOUGHTS ---------- */
-  .thought-grid{
-    display:grid;
-    grid-template-columns:repeat(auto-fit, minmax(340px, 1fr));
-    gap:22px;
-  }
-  .thought{
-    background:var(--bg-panel);
-    border:1px solid var(--line);
-    border-radius:10px;
-    padding:28px 30px 26px;
-    transition:transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
-  }
-  .thought:hover{
-    transform:translateY(-3px);
-    box-shadow:0 12px 24px rgba(20,23,26,0.07);
-    border-color:var(--slate-light);
-  }
-  .thought .t-num{
-    font-family:'JetBrains Mono', monospace;
-    font-size:11px; color:var(--accent);
-    letter-spacing:0.08em;
-    margin-bottom:10px;
-    display:flex; align-items:center; gap:8px;
-  }
-  .thought .t-num::after{
-    content:''; flex:0 0 26px; height:1px; background:var(--accent); opacity:0.45;
-  }
-  .t-more{
-    max-height:0; overflow:hidden;
-    color:var(--slate); font-size:14px; line-height:1.6;
-    margin-top:0;
-    transition:max-height 0.28s ease, margin-top 0.28s ease;
-  }
-  .thought.open .t-more{ max-height:150px; margin-top:10px; }
-  .t-toggle{
-    display:inline-block; margin-top:14px;
-    font-family:'JetBrains Mono', monospace;
-    font-size:10.5px; letter-spacing:0.08em;
-    color:var(--accent); cursor:pointer;
-    background:none; border:none; padding:0;
-    transition:opacity 0.12s ease;
-  }
-  .t-toggle:hover{ opacity:0.65; }
-  .thought h3{ font-size:17px; font-weight:600; margin-bottom:10px; }
-  .thought p{ color:var(--slate); font-size:14.5px; line-height:1.6; }
-
-  /* ---------- CONTACT / FOOTER ---------- */
-  footer{
-    border-top:1px solid var(--line);
-    padding:110px 0 56px;
-  }
-  .footer-inner{
-    display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:24px;
-  }
-  footer h2{
-    font-weight:600;
-    font-size:28px;
-    letter-spacing:-0.02em;
-    max-width:460px;
-    margin-bottom:8px;
-  }
-  footer p{ color:var(--slate); font-size:14.5px; }
-  .footer-links{ display:flex; gap:6px; font-size:14px; }
-  .footer-links a{
-    color:var(--slate);
-    padding:7px 13px;
-    border-radius:8px;
-    transition:color 0.18s ease, background 0.18s ease;
-  }
-  .footer-links a:hover{ color:var(--ink); background:rgba(20,23,26,0.06); }
-  .copyright{
-    font-family:'JetBrains Mono', monospace;
-    font-size:11px; color:var(--slate-light);
-    margin-top:40px;
-  }
-
-  @media (max-width: 760px){
-    .hero{ grid-template-columns:1fr; padding:56px 0 48px; }
-    .about-grid{ grid-template-columns:1fr; }
-    .proj{ grid-template-columns:1fr; }
-    .proj-metric{ text-align:left; }
-    nav{ padding:16px 20px; }
-    .wrap{ padding:0 20px; }
-    .nav-links{ gap:0; font-size:12.5px; }
-    .nav-links a{ padding:6px 7px; }
-    .logo{ font-size:13px; }
-  }
-</style>
+  </script>
 </head>
 <body>
 
-<canvas id="bg" aria-hidden="true"></canvas>
-<canvas id="fg" aria-hidden="true"></canvas>
+<svg hidden>
+  <symbol id="icon-external" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></symbol>
+  <symbol id="icon-down" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
+  <symbol id="icon-mail" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 7l9 6 9-6"/></symbol>
+</svg>
 
-<header>
-  <nav>
-    <div class="logo">patrick<span>.</span>kim</div>
-    <div class="nav-links">
-      <a href="#about">About</a>
-      <a href="#work">Work</a>
-      <a href="#skills">Skills</a>
-      <a href="#thoughts">Thoughts</a>
-      <a href="#contact">Contact</a>
-    </div>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="stars" id="stars" aria-hidden="true"></div>
+
+<header class="site-header">
+  <nav class="nav wrap wrap-wide" aria-label="Main">
+    <a class="logo" href="#top" aria-label="Patrick Kim, back to top">
+      <span class="logo-full">patrick<b>.</b>kim</span><span class="logo-short">PK</span>
+    </a>
+    <ul class="nav-links" id="nav-links">
+      <li><a href="#about">About</a></li>
+      <li><a href="#work">Work</a></li>
+      <li><a href="#skills">Skills</a></li>
+      <li><a href="#thoughts">Takes</a></li>
+      <li class="nav-extra"><a href="#hobbies">Outside of code</a></li>
+      <!-- Résumé: once assets/documents/patrick-kim-resume.pdf exists, add its link here (see README). -->
+    </ul>
+    <a class="btn btn-primary btn-compact" href="mailto:real.pkim@gmail.com" aria-label="Get in touch by email">
+      <svg class="icon" aria-hidden="true"><use href="#icon-mail"/></svg>Get in touch
+    </a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
   </nav>
 </header>
 
-<main class="wrap">
+<main id="main" tabindex="-1">
 
-  <!-- INTRO -->
-  <div class="intro-stage">
-    <div class="intro-pin">
-      <div class="intro-name">
-        <h1 class="big-name">Patrick Kim</h1>
-        <p class="big-sub">ASPIRING DATA SCIENCE / ML RESEARCHER</p>
-      </div>
-      <div class="scroll-hint" aria-hidden="true">SCROLL</div>
-    </div>
-  </div>
+  <!-- Hero -->
+  <section class="hero wrap wrap-wide" id="top" aria-label="Introduction">
+    <h1>Patrick Kim</h1>
 
-  <!-- HERO -->
-  <section class="hero reveal" id="heroSection" style="border-top:none;">
-    <div class="hero-enter">
-      <div class="eyebrow">STUDENT DEVELOPER · DATA SCIENCE INTERN</div>
-      <h1>I build and compare ML models to see what <span>actually works</span>.</h1>
-      <p>I'm Patrick Kim, a student developer and data science intern. I build machine learning and data projects — sentiment analysis, computer vision, data analysis — and I'm looking for internships, research opportunities, and honest feedback on my work.</p>
+    <div class="hero-main">
+      <p class="hero-eyebrow">ML RESEARCHER · STUDENT DEVELOPER · PEDDIE '29</p>
+      <p class="hero-headline">I build and compare ML models to see what <span>actually works</span>.</p>
+      <p class="hero-bio">I'm Patrick Kim, a student researcher at The Peddie School and Machine Learning Researcher at Kean University. I build and evaluate AI systems—from LLMs and NLP pipelines to deployed computer vision tools—and lead ML/AI initiatives in my community.</p>
       <div class="hero-actions">
-        <a class="btn btn-primary" href="#work">View projects</a>
-        <a class="btn btn-ghost" href="#contact">Get in touch</a>
+        <a class="btn btn-primary" href="#contact">Get in touch<svg class="icon" aria-hidden="true"><use href="#icon-down"/></svg></a>
+        <a class="btn" href="#work">View my work<svg class="icon" aria-hidden="true"><use href="#icon-down"/></svg></a>
+      </div>
+      <div class="link-row hero-links">
+        <a class="link" href="https://github.com/realpkim-gif" target="_blank" rel="noopener noreferrer">GitHub<svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg><span class="visually-hidden"> (opens in new tab)</span></a>
+        <a class="link" href="https://www.linkedin.com/in/patrick-kim-10852a413" target="_blank" rel="noopener noreferrer">LinkedIn<svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg><span class="visually-hidden"> (opens in new tab)</span></a>
+        <a class="link" href="mailto:real.pkim@gmail.com">Email<svg class="icon" aria-hidden="true"><use href="#icon-mail"/></svg></a>
       </div>
     </div>
 
-    <div class="chart-card">
-      <div class="chart-head">
-        <span class="title">Recently</span>
-      </div>
-      <p style="color:var(--slate); font-size:14.5px; margin-bottom:14px;">Currently interning on a university data science project, comparing sentiment analysis models and testing how preprocessing choices affect performance on messy text data.</p>
-      <p style="color:var(--slate); font-size:14.5px;">Recently: trained and evaluated a custom CNN, ResNet50 transfer learning, and YOLOv8 on an X-ray fracture dataset to learn computer vision end to end.</p>
+    <div class="hero-planet">
+      <img src="assets/images/planet.webp" srcset="assets/images/planet-small.webp 520w, assets/images/planet.webp 960w" sizes="(max-width: 760px) 62vw, (max-width: 1180px) 48vw, 38rem" width="960" height="960" alt="" fetchpriority="high">
+      <ul class="proof" aria-label="Highlights">
+        <li><a class="frame" href="#askwatt"><b>AskWatt</b> 98.8% safe deletion rate</a></li>
+        <li><a class="frame" href="#radiant"><b>Radiant</b> In use at Alief Animal Hospital</a></li>
+        <li><a class="frame" href="#honors"><b>WAICY 2026</b> Global Finals Bronze Medal</a></li>
+      </ul>
+    </div>
+
+    <div class="recently frame">
+      <h2>Recently</h2>
+      <ul>
+        <li>Conducting research on Large Language Models (LLMs) and NLP under Dr. Daehan Kwak at Kean University, while digitizing historical archives as a Digital Specialist at the Hightstown East Windsor Historical Society.</li>
+        <li>Co-built Radiant, an AI veterinary X-ray fracture detection app currently used at Alief Animal Hospital, earning a Bronze Medal at the WAICY 2026 Global Finals (selected out of 140,000 applicants).</li>
+      </ul>
     </div>
   </section>
 
-  <!-- ABOUT -->
-  <section id="about" class="reveal">
-    <div class="section-head">
-      <span class="section-num">01</span>
-      <h2>About</h2>
-    </div>
-    <div class="about-grid">
-      <div>
-        <p>I'm a data science intern working toward a college program focused on machine learning. I like comparing approaches side by side — running several models against the same problem to see which assumptions actually hold up on real data.</p>
-        <p>My projects span NLP, computer vision, and data analysis, usually built out in Jupyter notebooks as I learn a new technique well enough to compare it against the ones I already know.</p>
+  <!-- 01 About -->
+  <section class="section" id="about" aria-labelledby="about-title">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="section-num" aria-hidden="true">01</span>
+        <h2 id="about-title">About</h2>
       </div>
-      <div class="focus-tags">
-        <span class="label">Current focus areas</span>
-        <div class="pills">
-          <span class="pill reveal-item" data-cat="nlp"><span class="dot"></span>NLP &amp; sentiment analysis</span>
-          <span class="pill reveal-item" data-cat="cv"><span class="dot"></span>Computer vision</span>
-          <span class="pill reveal-item" data-cat="data"><span class="dot"></span>Data analysis</span>
-          <span class="pill reveal-item" data-cat="game"><span class="dot"></span>Game dev</span>
-        </div>
-      </div>
-    </div>
-  </section>
 
-  <!-- PROJECTS -->
-  <section id="work" class="reveal">
-    <div class="section-head">
-      <span class="section-num">02</span>
-      <h2>Selected work</h2>
-    </div>
-    <div class="proj-list stagger">
-      <div class="proj">
-        <span class="proj-tag" data-cat="nlp">nlp</span>
-        <div class="proj-body">
-          <h3><a href="https://github.com/realpkim-gif/Sentiment_Analysis_Comparisons" target="_blank" rel="noopener">Sentiment analysis comparisons</a></h3>
-          <p>Compares lexicon-based methods (AFINN, NRC, SentiWordNet) with library and model-based approaches (TextBlob, spaCy, Stanza, Flair) on the same messy text data. Built during my university data science internship — I handled preprocessing, model comparison, evaluation, and keeping the datasets fair between models.</p>
-          <a class="proj-link" href="https://github.com/realpkim-gif/Sentiment_Analysis_Comparisons" target="_blank" rel="noopener">View repo &#8599;</a>
+      <div class="about-intro">
+        <div class="about-text" data-reveal>
+          <p>I'm a student ML researcher. I like comparing approaches side by side — running several models against the same problem to see which assumptions actually hold up on real data.</p>
+          <p>My projects span NLP, computer vision, and data analysis, usually built out in Jupyter notebooks as I learn a new technique well enough to compare it against the ones I already know.</p>
         </div>
-        <div class="proj-metric">6+ methods<span>compared</span></div>
-      </div>
-      <div class="proj">
-        <span class="proj-tag" data-cat="cv">computer vision</span>
-        <div class="proj-body">
-          <h3><a href="https://github.com/realpkim-gif/BoneProject" target="_blank" rel="noopener">Bone fracture detection: CNN vs. ResNet50 vs. YOLO</a></h3>
-          <p>Compares a custom CNN coordinate regressor, ResNet50 transfer learning, and a YOLOv8-OBB detector for locating fractures in X-ray images. I organized the project and handled data preprocessing, training, and evaluation across all three models.</p>
-          <a class="proj-link" href="https://github.com/realpkim-gif/BoneProject" target="_blank" rel="noopener">View repo &#8599;</a>
+        <div data-reveal>
+          <h3 class="sub-head">Current focus areas</h3>
+          <ul class="focus">
+            <li data-cat="nlp">LLMs, NLP &amp; sentiment analysis</li>
+            <li data-cat="cv">Computer vision</li>
+            <li data-cat="data">Data analysis</li>
+            <li data-cat="game">Game dev</li>
+          </ul>
         </div>
-        <div class="proj-metric">3 architectures<span>head-to-head</span></div>
       </div>
-      <div class="proj">
-        <span class="proj-tag" data-cat="cv">computer vision</span>
-        <div class="proj-body">
-          <h3><a href="https://github.com/realpkim-gif/MNIST_Detector" target="_blank" rel="noopener">MNIST digit detector</a></h3>
-          <p>Handwritten digit recognition on MNIST using OpenCV. Built to learn the full flow of a computer vision model on a simpler dataset first — I wrote the training and testing pipeline and learned how CNNs, preprocessing, and evaluation work in practice.</p>
-          <a class="proj-link" href="https://github.com/realpkim-gif/MNIST_Detector" target="_blank" rel="noopener">View repo &#8599;</a>
-        </div>
-        <div class="proj-metric">OpenCV<span>+ MNIST</span></div>
-      </div>
-      <div class="proj">
-        <span class="proj-tag">data analysis</span>
-        <div class="proj-body">
-          <h3><a href="https://github.com/realpkim-gif/BasketballSchoolDataProject" target="_blank" rel="noopener">School basketball data analysis</a></h3>
-          <p>Analyzes school basketball data with pandas and numpy, visualized with matplotlib. I cleaned the raw data, explored patterns, and focused on presenting the results clearly.</p>
-          <a class="proj-link" href="https://github.com/realpkim-gif/BasketballSchoolDataProject" target="_blank" rel="noopener">View repo &#8599;</a>
-        </div>
-        <div class="proj-metric">pandas<span>+ numpy + matplotlib</span></div>
-      </div>
-      <div class="proj">
-        <span class="proj-tag" data-cat="game">game dev</span>
-        <div class="proj-body">
-          <h3><a href="https://github.com/realpkim-gif/Obby" target="_blank" rel="noopener">Obby</a></h3>
-          <p>A Mario-inspired obstacle course built with pygame — practice with Python, game logic, and finishing a complete interactive program.</p>
-          <a class="proj-link" href="https://github.com/realpkim-gif/Obby" target="_blank" rel="noopener">View repo &#8599;</a>
-        </div>
-        <div class="proj-metric">pygame</div>
-      </div>
-      <div class="proj">
-        <span class="proj-tag" data-cat="game">game dev</span>
-        <div class="proj-body">
-          <h3><a href="https://github.com/realpkim-gif/Space_Invaders" target="_blank" rel="noopener">Space Invaders</a></h3>
-          <p>A pygame recreation of the classic arcade shooter — more practice building complete, playable programs.</p>
-          <a class="proj-link" href="https://github.com/realpkim-gif/Space_Invaders" target="_blank" rel="noopener">View repo &#8599;</a>
-        </div>
-        <div class="proj-metric">pygame</div>
-      </div>
-      <div class="proj">
-        <span class="proj-tag">learning</span>
-        <div class="proj-body">
-          <h3><a href="https://github.com/realpkim-gif/Python-projects" target="_blank" rel="noopener">Python practice projects</a></h3>
-          <p>A collection of smaller Python exercises focused on core programming concepts and problem-solving.</p>
-          <a class="proj-link" href="https://github.com/realpkim-gif/Python-projects" target="_blank" rel="noopener">View repo &#8599;</a>
-        </div>
-        <div class="proj-metric">fundamentals</div>
-      </div>
-    </div>
-  </section>
 
-  <!-- SKILLS -->
-  <section id="skills" class="reveal">
-    <div class="section-head">
-      <span class="section-num">03</span>
-      <h2>Skills &amp; tools</h2>
-    </div>
-    <div class="skill-matrix">
-      <div class="skill-cell reveal-item">
-        <div class="cat">Languages</div>
-        <div class="items">Python</div>
-      </div>
-      <div class="skill-cell reveal-item">
-        <div class="cat">Modeling</div>
-        <div class="items">TensorFlow / Keras · scikit-learn · ResNet50 · YOLOv8</div>
-      </div>
-      <div class="skill-cell reveal-item">
-        <div class="cat">NLP</div>
-        <div class="items">spaCy · Stanza · Flair · TextBlob · lexicon-based sentiment (AFINN, NRC, SentiWordNet)</div>
-      </div>
-      <div class="skill-cell reveal-item">
-        <div class="cat">Computer vision</div>
-        <div class="items">OpenCV · image classification &amp; object detection</div>
-      </div>
-      <div class="skill-cell reveal-item">
-        <div class="cat">Data</div>
-        <div class="items">pandas · numpy</div>
-      </div>
-      <div class="skill-cell reveal-item">
-        <div class="cat">Visualization</div>
-        <div class="items">matplotlib</div>
+      <div class="record">
+        <div id="experience">
+          <h3 class="sub-head">Experience &amp; Leadership</h3>
+          <ul>
+            <li class="role" data-reveal>
+              <p class="role-dates">Jun 2026 – Present</p>
+              <div>
+                <h4>Machine Learning Researcher</h4>
+                <p class="role-org">Kean University</p>
+                <p class="role-note">Researching LLMs and NLP under Dr. Daehan Kwak.</p>
+              </div>
+            </li>
+            <li class="role" data-reveal>
+              <p class="role-dates">Dec 2026 – Present</p>
+              <div>
+                <h4>Digital Specialist</h4>
+                <p class="role-org">Hightstown East Windsor Historical Society</p>
+                <p class="role-note">Digitizing historical artifacts via high-resolution scans and photography into an indexable public archive database.</p>
+              </div>
+            </li>
+            <li class="role" data-reveal>
+              <p class="role-dates">Dec 2026 – Present</p>
+              <div>
+                <h4>Leader, MLDS (Machine Learning &amp; Data Science Club)</h4>
+                <p class="role-org">The Peddie School</p>
+                <p class="role-note">Designed a custom ML/Data Science course, run weekly workshops, and lead teams for the Wharton High School Data Science Competition.</p>
+              </div>
+            </li>
+            <li class="role" data-reveal>
+              <p class="role-dates">Nov 2026 – Present</p>
+              <div>
+                <h4>Co-President</h4>
+                <p class="role-org">Peddie AI Committee</p>
+                <p class="role-note">Collaborating with faculty and students on AI literacy, academic integrity, and responsible AI adoption.</p>
+              </div>
+            </li>
+            <li class="role" data-reveal>
+              <p class="role-dates">Sep 2025 – Present</p>
+              <div>
+                <h4>Tutor</h4>
+                <p class="role-org">Academic Advancements Tutoring (AAT)</p>
+                <p class="role-note">1-on-1 academic tutoring with 100% of proceeds donated to a student-led nonprofit advancing global educational equity.</p>
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <div id="honors">
+          <h3 class="sub-head">Honors &amp; Recognition</h3>
+          <ul>
+            <li class="honor" data-reveal>
+              <h4>Globalist Bronze Medal</h4>
+              <p>WAICY 2026, USA Finalist</p>
+            </li>
+            <li class="honor" data-reveal>
+              <h4>States Qualifier, Platinum Tier</h4>
+              <p>CyberPatriot</p>
+            </li>
+            <li class="honor" data-reveal>
+              <h4>Independent study: Applied Math for ML</h4>
+              <p>Linear Algebra, Calculus, Statistics, Stanford CS229</p>
+            </li>
+          </ul>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- THOUGHTS -->
-  <section id="thoughts" class="reveal">
-    <div class="section-head">
-      <span class="section-num">04</span>
-      <h2>My Personal Takes</h2>
-    </div>
-    <div class="thought-grid">
-      <div class="thought reveal-item">
-        <span class="t-num">01</span>
-        <h3>Honest evaluation</h3>
-        <p>A model is only as good as the comparison behind it. I care about fair baselines, clean train/test splits, and reporting what didn't work — not just the best number.</p>
-        <p class="t-more">That's why my repos compare several approaches on the same data instead of showcasing a single model — the comparison is the result.</p>
-        <button class="t-toggle" type="button" aria-expanded="false">READ MORE +</button>
+  <!-- 02 Selected work -->
+  <section class="section" id="work" aria-labelledby="work-title">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="section-num" aria-hidden="true">02</span>
+        <h2 id="work-title">Selected work</h2>
       </div>
-      <div class="thought reveal-item">
-        <span class="t-num">02</span>
-        <h3>Ethics in ML</h3>
-        <p>Models inherit the biases of their data. Working with messy real-world text showed me how easily preprocessing choices quietly change what a model learns.</p>
-        <p class="t-more">Even "neutral" cleanup steps — expanding abbreviations, stripping slang — are modeling decisions that shift what the model ends up believing.</p>
-        <button class="t-toggle" type="button" aria-expanded="false">READ MORE +</button>
-      </div>
-      <div class="thought reveal-item">
-        <span class="t-num">03</span>
-        <h3>Technology and society</h3>
-        <p>ML systems increasingly shape decisions people never see. I think the people building them should understand the consequences, not just the architecture.</p>
-        <p class="t-more">It's part of why I want to study ML formally — building these systems responsibly takes more than getting the code to run.</p>
-        <button class="t-toggle" type="button" aria-expanded="false">READ MORE +</button>
-      </div>
-      <div class="thought reveal-item">
-        <span class="t-num">04</span>
-        <h3>Learning in the open</h3>
-        <p>I keep my projects public, including the early ones. Watching my own repos improve over time matters more to me than only showing polished work.</p>
-        <p class="t-more">Scroll my GitHub and you can trace the arc from pygame games to model comparisons — that progression is the point.</p>
-        <button class="t-toggle" type="button" aria-expanded="false">READ MORE +</button>
+
+      <article class="project project-featured frame" id="askwatt" data-reveal data-tilt-card>
+        <div>
+          <p class="project-label"><span class="project-flag">Featured</span><span class="tag" data-cat="nlp">nlp</span></p>
+          <h3>AskWatt</h3>
+          <p class="project-lead">People paste the same text into AI chats twice and ask for more effort than the question needs. AskWatt helps you use less of both.</p>
+          <p class="project-text">It's a free Chrome and Edge side panel that opens beside Claude, finds repeated sentences you can delete, and suggests the lowest effort level that should be enough. It runs on your own computer and combines rules, similarity, entailment, and a risk score. The same method is also a Python package and a Claude Code plugin.</p>
+          <p class="result"><strong>98.8% safe deletion rate</strong><span>573 of 580 suggested deletions on held-out test pairs were safe.</span></p>
+          <div class="project-meta">
+            <p>Python · JavaScript · Browser extension · Claude Code plugin</p>
+            <p>Made with Edward Tamas for the 2027 Presidential SI Challenge.</p>
+          </div>
+          <div class="link-row">
+            <a class="link" href="https://github.com/realpkim-gif/AskWatt" target="_blank" rel="noopener noreferrer">Repository<svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg><span class="visually-hidden"> for AskWatt (opens in new tab)</span></a>
+            <a class="link" href="https://github.com/realpkim-gif/AskWatt/blob/main/paper/AskWatt.pdf" target="_blank" rel="noopener noreferrer">Paper<svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg><span class="visually-hidden"> for AskWatt (opens in new tab)</span></a>
+            <a class="link" href="https://youtu.be/jqK3gqFHQbI" target="_blank" rel="noopener noreferrer">Video<svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg><span class="visually-hidden"> for AskWatt (opens in new tab)</span></a>
+            <a class="link" href="https://github.com/realpkim-gif/AskWatt/blob/main/extension/README.md" target="_blank" rel="noopener noreferrer">Install guide<svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg><span class="visually-hidden"> for AskWatt (opens in new tab)</span></a>
+          </div>
+        </div>
+        <figure class="project-media">
+          <img src="assets/images/askwatt.webp" width="1100" height="721" loading="lazy" alt="AskWatt panel showing a pasted paragraph with two repeated sentences highlighted and a Delete all 2 button">
+          <figcaption>AskWatt's panel on its built-in example.</figcaption>
+        </figure>
+      </article>
+
+      <article class="project project-featured frame" id="radiant" data-reveal data-tilt-card>
+        <div>
+          <p class="project-label"><span class="project-flag">Featured</span><span class="tag" data-cat="cv">computer vision · deployed</span></p>
+          <h3>Radiant</h3>
+          <p class="project-lead">A quick second look at limb X-rays for veterinarians, with the area it flagged marked on the image.</p>
+          <p class="project-text">It's an AI veterinary web app that flags possible limb fractures using a dual-model voting system: one model reads the full image, the other looks for the localized region. You get a confidence score and a box showing where it looked, and the models run in the browser. Alief Animal Hospital uses it as a second opinion.</p>
+          <p class="result"><strong>Dual-model ensemble · WAICY Bronze</strong><span>Bronze Medal, WAICY 2026 Global Finals.</span></p>
+          <div class="project-meta">
+            <p>PyTorch · ConvNeXt V2 · DINOv2 · ONNX Runtime Web</p>
+            <p>Co-built with Edward Tamas.</p>
+            <p>Not a diagnostic tool, and its predictions have not yet been formally reviewed by a veterinarian.</p>
+          </div>
+          <div class="link-row">
+            <a class="link" href="https://realpkim-gif.github.io/X-ray.web/Radiant.dc.html" target="_blank" rel="noopener noreferrer">Live app (Google sign-in)<svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg><span class="visually-hidden"> for Radiant (opens in new tab)</span></a>
+            <a class="link" href="https://github.com/realpkim-gif/X-ray-ml" target="_blank" rel="noopener noreferrer">Repository<svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg><span class="visually-hidden"> for Radiant (opens in new tab)</span></a>
+          </div>
+        </div>
+        <figure class="project-media">
+          <img src="assets/images/radiant.webp" width="1100" height="578" loading="lazy" alt="Radiant preview: a leg X-ray with a yellow box around a break, labelled possible fracture, 10 of 10 votes">
+          <figcaption>Radiant's preview image.</figcaption>
+        </figure>
+      </article>
+
+      <div class="project-list">
+        <article class="project project-row" data-reveal data-tilt-card>
+          <span class="tag" data-cat="nlp">nlp</span>
+          <div class="project-body">
+            <h3>Sentiment analysis comparisons</h3>
+            <p>Compares lexicon-based methods (VADER, AFINN, NRC, SentiWordNet) with library and model-based approaches (TextBlob, spaCy, Stanza, Flair) on the same messy text data. Built during my university data science internship — I handled preprocessing, model comparison, evaluation, and keeping the datasets fair between models.</p>
+            <a class="link" href="https://github.com/realpkim-gif/Sentiment_Analysis_Comparisons" target="_blank" rel="noopener noreferrer">Repository<svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg><span class="visually-hidden"> for Sentiment analysis comparisons (opens in new tab)</span></a>
+          </div>
+          <p class="metric">8 methods <span>compared</span></p>
+        </article>
+
+        <article class="project project-row" data-reveal data-tilt-card>
+          <span class="tag" data-cat="cv">computer vision</span>
+          <div class="project-body">
+            <h3>Bone fracture detection: CNN vs. ResNet50 vs. YOLO</h3>
+            <p>Compares a custom CNN coordinate regressor, ResNet50 transfer learning, and a YOLOv8-OBB detector for locating fractures in X-ray images. I organized the project and handled data preprocessing, training, and evaluation across all three models.</p>
+            <a class="link" href="https://github.com/realpkim-gif/BoneProject" target="_blank" rel="noopener noreferrer">Repository<svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg><span class="visually-hidden"> for Bone fracture detection (opens in new tab)</span></a>
+          </div>
+          <p class="metric">3 architectures <span>head-to-head</span></p>
+        </article>
+
+        <article class="project project-row" data-reveal data-tilt-card>
+          <span class="tag" data-cat="nlp">nlp</span>
+          <div class="project-body">
+            <h3>Translation: a Transformer from scratch</h3>
+            <p>An English-to-French Transformer built in TensorFlow/Keras with no pretrained models. I trained the same model three ways to see what the training setup really changes.</p>
+            <a class="link" href="https://github.com/realpkim-gif/Translation" target="_blank" rel="noopener noreferrer">Repository<svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg><span class="visually-hidden"> for Translation (opens in new tab)</span></a>
+          </div>
+          <p class="metric">98.87% test accuracy <span>on small_vocab</span></p>
+        </article>
+
+        <article class="project project-row" data-reveal data-tilt-card>
+          <span class="tag" data-cat="nlp">nlp</span>
+          <div class="project-body">
+            <h3>Political Bias Detector</h3>
+            <p>Fine-tunes BERT to detect political bias in text, comparing three ways to train it: full fine-tuning, training only the head, and LoRA.</p>
+            <a class="link" href="https://github.com/realpkim-gif/Political-Bias-Detector" target="_blank" rel="noopener noreferrer">Repository<svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg><span class="visually-hidden"> for Political Bias Detector (opens in new tab)</span></a>
+          </div>
+          <p class="metric">3 strategies <span>compared</span></p>
+        </article>
+
+        <article class="project project-row" data-reveal data-tilt-card>
+          <span class="tag" data-cat="data">data analysis</span>
+          <div class="project-body">
+            <h3>School basketball data analysis</h3>
+            <p>Analyzes school basketball data with pandas and numpy, visualized with matplotlib. I cleaned the raw data, explored patterns, and focused on presenting the results clearly.</p>
+            <a class="link" href="https://github.com/realpkim-gif/BasketballSchoolDataProject" target="_blank" rel="noopener noreferrer">Repository<svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg><span class="visually-hidden"> for School basketball data analysis (opens in new tab)</span></a>
+          </div>
+          <p class="metric">pandas <span>+ numpy + matplotlib</span></p>
+        </article>
+
+        <article class="project project-row" data-reveal data-tilt-card>
+          <span class="tag" data-cat="cv">computer vision</span>
+          <div class="project-body">
+            <h3>MNIST digit detector</h3>
+            <p>Handwritten digit recognition on MNIST using OpenCV. Built to learn the full flow of a computer vision model on a simpler dataset first — I wrote the training and testing pipeline and learned how CNNs, preprocessing, and evaluation work in practice.</p>
+            <a class="link" href="https://github.com/realpkim-gif/MNIST_Detector" target="_blank" rel="noopener noreferrer">Repository<svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg><span class="visually-hidden"> for MNIST digit detector (opens in new tab)</span></a>
+          </div>
+          <p class="metric">OpenCV <span>+ MNIST</span></p>
+        </article>
+
+        <article class="project project-row" data-reveal data-tilt-card>
+          <span class="tag" data-cat="game">game dev</span>
+          <div class="project-body">
+            <h3>Obby</h3>
+            <p>A Mario-inspired obstacle course built with pygame — practice with Python, game logic, and finishing a complete interactive program.</p>
+            <a class="link" href="https://github.com/realpkim-gif/Obby" target="_blank" rel="noopener noreferrer">Repository<svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg><span class="visually-hidden"> for Obby (opens in new tab)</span></a>
+          </div>
+          <p class="metric">pygame</p>
+        </article>
       </div>
     </div>
   </section>
 
-  <!-- HOBBIES -->
-  <section id="hobbies" class="reveal">
-    <div class="section-head">
-      <span class="section-num">05</span>
-      <h2>Outside of code</h2>
+  <!-- 03 Skills & tools -->
+  <section class="section" id="skills" aria-labelledby="skills-title">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="section-num" aria-hidden="true">03</span>
+        <h2 id="skills-title">Skills &amp; tools</h2>
+      </div>
+      <dl data-reveal>
+        <div class="skill"><dt>Languages</dt><dd>Python · JavaScript · SQL</dd></div>
+        <div class="skill"><dt>Modeling</dt><dd>PyTorch · TensorFlow / Keras · scikit-learn · ResNet50 · YOLOv8</dd></div>
+        <div class="skill"><dt>NLP &amp; LLMs</dt><dd>LLMs · BERT · spaCy · Stanza · Flair · TextBlob · lexicon-based sentiment (AFINN, NRC, SentiWordNet)</dd></div>
+        <div class="skill"><dt>Computer vision</dt><dd>OpenCV · image classification &amp; object detection</dd></div>
+        <div class="skill"><dt>Data</dt><dd>pandas · numpy</dd></div>
+        <div class="skill"><dt>Visualization</dt><dd>matplotlib</dd></div>
+        <div class="skill"><dt>Web &amp; databases</dt><dd>HTML · CSS · JavaScript · SQL</dd></div>
+      </dl>
     </div>
-    <div class="thought-grid" style="grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));">
-      <div class="thought reveal-item">
-        <span class="t-num">01</span>
-        <h3>Cubing</h3>
-        <p>Strictly casual, never competitive — but I can solve six-plus different types of twisty puzzles. The cube turning beside this section isn't a coincidence.</p>
+  </section>
+
+  <!-- 04 My Personal Takes -->
+  <section class="section" id="thoughts" aria-labelledby="thoughts-title">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="section-num" aria-hidden="true">04</span>
+        <h2 id="thoughts-title">My Personal Takes</h2>
       </div>
-      <div class="thought reveal-item">
-        <span class="t-num">02</span>
-        <h3>Golf</h3>
-        <p>A game that gives honest feedback on every swing and punishes overthinking. I keep coming back anyway.</p>
+      <div class="card-grid">
+        <article class="card" data-reveal>
+          <span class="card-num" aria-hidden="true">01</span>
+          <h3>Honest evaluation</h3>
+          <p>A model is only as good as the comparison behind it. I care about fair baselines, clean train/test splits, and reporting what didn't work — not just the best number.</p>
+          <p class="card-more" id="take-1">That's why my repos compare several approaches on the same data instead of showcasing a single model — the comparison is the result.</p>
+          <button class="card-toggle" type="button" aria-controls="take-1" hidden></button>
+        </article>
+        <article class="card" data-reveal>
+          <span class="card-num" aria-hidden="true">02</span>
+          <h3>Ethics in ML</h3>
+          <p>Models inherit the biases of their data. Working with messy real-world text showed me how easily preprocessing choices quietly change what a model learns.</p>
+          <p class="card-more" id="take-2">Even "neutral" cleanup steps — expanding abbreviations, stripping slang — are modeling decisions that shift what the model ends up believing.</p>
+          <button class="card-toggle" type="button" aria-controls="take-2" hidden></button>
+        </article>
+        <article class="card" data-reveal>
+          <span class="card-num" aria-hidden="true">03</span>
+          <h3>Technology and society</h3>
+          <p>ML systems increasingly shape decisions people never see. I think the people building them should understand the consequences, not just the architecture.</p>
+          <p class="card-more" id="take-3">It's part of why I want to study ML formally — building these systems responsibly takes more than getting the code to run.</p>
+          <button class="card-toggle" type="button" aria-controls="take-3" hidden></button>
+        </article>
+        <article class="card" data-reveal>
+          <span class="card-num" aria-hidden="true">04</span>
+          <h3>Learning in the open</h3>
+          <p>I keep my projects public, including the early ones. Watching my own repos improve over time matters more to me than only showing polished work.</p>
+          <p class="card-more" id="take-4">Scroll my GitHub and you can trace the arc from pygame games to model comparisons — that progression is the point.</p>
+          <button class="card-toggle" type="button" aria-controls="take-4" hidden></button>
+        </article>
       </div>
-      <div class="thought reveal-item">
-        <span class="t-num">03</span>
-        <h3>Math</h3>
-        <p>Puzzles and problem-solving for their own sake — the habit that pulled me toward machine learning in the first place.</p>
+    </div>
+  </section>
+
+  <!-- 05 Outside of code -->
+  <section class="section" id="hobbies" aria-labelledby="hobbies-title">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="section-num" aria-hidden="true">05</span>
+        <h2 id="hobbies-title">Outside of code</h2>
       </div>
-      <div class="thought reveal-item">
-        <span class="t-num">04</span>
-        <h3>Tutoring &amp; service</h3>
-        <p>Mostly academic — tutoring students — and sometimes hands-on, like food bank shifts. Teaching is the throughline; I genuinely love explaining things.</p>
+      <div class="card-grid card-grid-compact">
+        <article class="card" data-reveal>
+          <span class="card-num" aria-hidden="true">01</span>
+          <h3>Cubing</h3>
+          <p>Strictly casual, never competitive — but I can solve six-plus different types of twisty puzzles.</p>
+        </article>
+        <article class="card" data-reveal>
+          <span class="card-num" aria-hidden="true">02</span>
+          <h3>Golf</h3>
+          <p>A game that gives honest feedback on every swing and punishes overthinking. I keep coming back anyway.</p>
+        </article>
+        <article class="card" data-reveal>
+          <span class="card-num" aria-hidden="true">03</span>
+          <h3>Math</h3>
+          <p>Puzzles and problem-solving for their own sake — the habit that pulled me toward machine learning in the first place.</p>
+        </article>
+        <article class="card" data-reveal>
+          <span class="card-num" aria-hidden="true">04</span>
+          <h3>Tutoring &amp; service</h3>
+          <p>Mostly academic — tutoring students — and sometimes hands-on, like food bank shifts. Teaching is the throughline; I genuinely love explaining things.</p>
+        </article>
+        <article class="card" data-reveal>
+          <span class="card-num" aria-hidden="true">05</span>
+          <h3>Lifting</h3>
+          <p>Consistency practice: show up, add a little weight, repeat. Gradient descent for the body.</p>
+        </article>
+        <article class="card" data-reveal>
+          <span class="card-num" aria-hidden="true">06</span>
+          <h3>Family</h3>
+          <p>Spending time with family keeps everything else in perspective — the part of the week I protect most.</p>
+        </article>
       </div>
-      <div class="thought reveal-item">
-        <span class="t-num">05</span>
-        <h3>Lifting</h3>
-        <p>Consistency practice: show up, add a little weight, repeat. Gradient descent for the body.</p>
+    </div>
+  </section>
+
+  <!-- 06 Get in touch -->
+  <section class="section contact" id="contact" aria-labelledby="contact-title">
+    <img class="contact-planet" src="assets/images/planet.webp" width="960" height="960" loading="lazy" alt="">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="section-num" aria-hidden="true">06</span>
+        <h2 id="contact-title">Get in touch</h2>
       </div>
-      <div class="thought reveal-item">
-        <span class="t-num">06</span>
-        <h3>Family</h3>
-        <p>Spending time with family keeps everything else in perspective — the part of the week I protect most.</p>
+      <p class="contact-title">Working on something interesting? Let's talk.</p>
+      <p class="contact-text">I welcome research collaborations, engineering discussions, opportunities, and feedback on my work. Email is the fastest way to reach me.</p>
+      <a class="contact-email" id="email-address" href="mailto:real.pkim@gmail.com">real.pkim<wbr>@gmail<wbr>.com</a>
+      <div class="contact-actions">
+        <a class="btn btn-primary" href="mailto:real.pkim@gmail.com"><svg class="icon" aria-hidden="true"><use href="#icon-mail"/></svg>Email me</a>
+        <button class="btn" id="copy-email" type="button" hidden>Copy email</button>
+      </div>
+      <p class="contact-status" id="copy-status" role="status"></p>
+      <div class="link-row contact-links">
+        <a class="link" href="https://www.linkedin.com/in/patrick-kim-10852a413" target="_blank" rel="noopener noreferrer">LinkedIn<svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg><span class="visually-hidden"> (opens in new tab)</span></a>
+        <a class="link" href="https://github.com/realpkim-gif" target="_blank" rel="noopener noreferrer">GitHub<svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg><span class="visually-hidden"> (opens in new tab)</span></a>
       </div>
     </div>
   </section>
 
 </main>
 
-<footer id="contact">
-  <div class="wrap">
-    <div class="footer-inner">
-      <div>
-        <h2>Looking for internships, research opportunities, and feedback on my work.</h2>
-        <p>If you're reviewing my projects or want to talk, email is the fastest way to reach me.</p>
-      </div>
-      <div class="footer-links">
-        <a href="mailto:real.pkim@gmail.com">Email</a>
-        <a href="https://github.com/realpkim-gif" target="_blank" rel="noopener">GitHub</a>
-      </div>
+<footer class="site-footer">
+  <div class="wrap footer-row">
+    <p class="footer-note">© 2026 Patrick Kim. Built with plain HTML, CSS &amp; JavaScript.</p>
+    <div class="footer-links">
+      <a class="link" href="mailto:real.pkim@gmail.com">Email</a>
+      <a class="link" href="https://www.linkedin.com/in/patrick-kim-10852a413" target="_blank" rel="noopener noreferrer">LinkedIn<svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg><span class="visually-hidden"> (opens in new tab)</span></a>
+      <a class="link" href="https://github.com/realpkim-gif" target="_blank" rel="noopener noreferrer">GitHub<svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg><span class="visually-hidden"> (opens in new tab)</span></a>
+      <button class="link" id="stars-toggle" type="button" hidden>Pause background</button>
     </div>
-    <div class="copyright">© 2026 Patrick Kim. Built with plain HTML &amp; CSS.</div>
   </div>
 </footer>
 
-<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
-<script>
-  const revealEls = document.querySelectorAll('.reveal, .stagger');
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting){
-        entry.target.classList.add('is-visible');
-        io.unobserve(entry.target);
-      }
-    });
-  }, { threshold: 0.12 });
-  revealEls.forEach(el => io.observe(el));
-
-  /* click-to-reveal thought cards */
-  document.querySelectorAll('.thought').forEach(card => {
-    const btn = card.querySelector('.t-toggle');
-    if (!btn) return;
-    btn.addEventListener('click', () => {
-      const open = card.classList.toggle('open');
-      btn.textContent = open ? 'CLOSE −' : 'READ MORE +';
-      btn.setAttribute('aria-expanded', open);
-    });
-  });
-
-  /* ---------- BACKGROUND CANVAS ---------- */
-  (function(){
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const canvas = document.getElementById('bg');
-    const ctx = canvas.getContext('2d');
-    const fg = document.getElementById('fg');
-    const fctx = fg.getContext('2d');
-    let W = 0, H = 0, DPR = 1;
-
-    function resize(){
-      DPR = Math.min(window.devicePixelRatio || 1, 2);
-      W = window.innerWidth; H = window.innerHeight;
-      canvas.width = W * DPR; canvas.height = H * DPR;
-      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-      fg.width = W * DPR; fg.height = H * DPR;
-      fctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    }
-    resize();
-    window.addEventListener('resize', resize);
-
-
-    /* scroll-driven DNN: noise assembles into a 5-8-8-8-5 network in the intro */
-    const introStage = document.querySelector('.intro-stage');
-    const LAYERS = [6, 11, 15, 15, 11, 6];
-    const LAYER_NAMES = ['input', 'hidden_1', 'hidden_2', 'hidden_3', 'hidden_4', 'output'];
-    const LAYER_COLS = ['14,154,108', '123,63,228', '52,80,224', '52,80,224', '123,63,228', '219,39,119'];
-    const LAYER_RGB = LAYER_COLS.map(s => s.split(',').map(Number));
-    const MAXROW = Math.max(...LAYERS);
-    const net = [];
-    let seed = 42;
-    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    LAYERS.forEach((n, li) => {
-      for (let i = 0; i < n; i++){
-        net.push({ li, i, n, nx: rnd(), ny: rnd(), ph: rnd() * Math.PI * 2, w: (rnd() - 0.5) * 2, x: 0, y: 0, hs: 0, pop: 1, dx: (rnd() - 0.5) * 2, dy: (rnd() - 0.5) * 2 });
-      }
-    });
-    /* precompute sparse connections once: each node links to its nearest few in the
-       next layer (neat layered look, far fewer lines to stroke each frame) */
-    const edgesByLayer = [];
-    const rel = nd => nd.n > 1 ? nd.i / (nd.n - 1) : 0.5;
-    const K = 4;
-    for (let li = 0; li < LAYERS.length - 1; li++){
-      const arr = [], from = net.filter(n => n.li === li), to = net.filter(n => n.li === li + 1);
-      for (const a of from){
-        const near = to.slice().sort((p, q) => Math.abs(rel(p) - rel(a)) - Math.abs(rel(q) - rel(a))).slice(0, K);
-        for (const b of near) arr.push([a, b]);
-      }
-      edgesByLayer.push(arr);
-    }
-    const smooth = (a, b, x) => {
-      x = Math.max(0, Math.min(1, (x - a) / (b - a)));
-      return x * x * (3 - 2 * x);
-    };
-    let mouse = { x: -9999, y: -9999 };
-    window.addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
-
-    /* wireframe shapes */
-    /* binary decision tree: root at top, 8 leaves at the bottom */
-    function tree(){
-      const v = [], e = [];
-      v.push([0, -0.95, 0]);
-      [[-0.55, -0.32, 0.18], [0.55, -0.32, -0.18]].forEach(p => v.push(p));
-      e.push([0, 1], [0, 2]);
-      [[-0.85, 0.3, -0.15], [-0.3, 0.3, 0.25], [0.3, 0.3, -0.25], [0.85, 0.3, 0.15]].forEach(p => v.push(p));
-      e.push([1, 3], [1, 4], [2, 5], [2, 6]);
-      const lx = [-1.05, -0.65, -0.45, -0.12, 0.12, 0.45, 0.65, 1.05];
-      for (let i = 0; i < 8; i++){
-        v.push([lx[i], 0.9, (i % 2 ? 0.2 : -0.2)]);
-        e.push([3 + (i >> 1), 7 + i]);
-      }
-      return { v, e };
-    }
-    /* floating mini desk: laptop, coffee, notebook, pencil (y+ is down) */
-    function workspace(){
-      const v = [], faces = [], lines = [];
-      /* modern light-house palette */
-      const OAK = [216,198,172], OAK_LEG = [198,178,150], SILVER = [200,206,214],
-            SCREEN = [126,156,186], BOOK = [196,186,212],
-            PENCIL = [230,200,110], CODE = [236,241,247];
-      /* pri: 0 = furniture (drawn first), 1 = items on top (drawn after) */
-      const box = (x0, y0, z0, w, h, d, col, pri) => {
-        const b = v.length;
-        [[x0,y0,z0],[x0+w,y0,z0],[x0+w,y0,z0+d],[x0,y0,z0+d],
-         [x0,y0+h,z0],[x0+w,y0+h,z0],[x0+w,y0+h,z0+d],[x0,y0+h,z0+d]].forEach(p => v.push(p));
-        const F = [[0,1,2,3],[4,5,6,7],[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7]];
-        const sh = [1.0, 0.6, 0.84, 0.78, 0.84, 0.78];   /* top bright, bottom dark, sides mid */
-        F.forEach((f, i) => faces.push({ q: f.map(k => b + k), col, sh: sh[i], pri }));
-      };
-      const line = (a, b2, col) => { v.push(a, b2); lines.push({ a: v.length - 2, b: v.length - 1, col }); };
-
-      box(-0.85, 0, -0.55, 1.7, 0.07, 1.1, OAK, 0);              /* desktop slab */
-      box(-0.82, 0.07, -0.52, 0.09, 0.55, 0.09, OAK_LEG, 0);     /* legs */
-      box( 0.73, 0.07, -0.52, 0.09, 0.55, 0.09, OAK_LEG, 0);
-      box(-0.82, 0.07,  0.43, 0.09, 0.55, 0.09, OAK_LEG, 0);
-      box( 0.73, 0.07,  0.43, 0.09, 0.55, 0.09, OAK_LEG, 0);
-      /* items floated a hair above the desktop (small gap) so they never z-fight */
-      box(-0.62, -0.09, -0.18, 0.5, 0.045, 0.36, SILVER, 1);     /* laptop base */
-      const sb = v.length;                                        /* laptop screen tilted back */
-      [[-0.62,-0.09,-0.18],[-0.12,-0.09,-0.18],[-0.12,-0.55,-0.34],[-0.62,-0.55,-0.34]].forEach(p => v.push(p));
-      faces.push({ q: [sb, sb+1, sb+2, sb+3], col: SCREEN, sh: 0.95, pri: 1 });   /* monitor (opaque) */
-      line([-0.55,-0.5,-0.315],[-0.19,-0.5,-0.315], CODE);       /* code lines on screen */
-      line([-0.55,-0.42,-0.29],[-0.30,-0.42,-0.29], CODE);
-      line([-0.55,-0.34,-0.265],[-0.36,-0.34,-0.265], CODE);
-      box(0.24, -0.07, 0.16, 0.42, 0.02, 0.3, BOOK, 1);          /* notebook */
-      line([0.05,-0.09,0.3],[0.22,-0.09,0.42], PENCIL);          /* pencil */
-      line([0.22,-0.09,0.42],[0.245,-0.09,0.445], PENCIL);       /* tip */
-      return { v, faces, lines };
-    }
-    /* 3x3x3 rubik cube with periodic layer twists */
-    function makeRubik(){
-      const cubelets = [], h = 0.24, sp = 0.55;
-      for (let x = -1; x <= 1; x++) for (let y = -1; y <= 1; y++) for (let z = -1; z <= 1; z++){
-        const verts = [];
-        [[-h,-h,-h],[h,-h,-h],[h,h,-h],[-h,h,-h],[-h,-h,h],[h,-h,h],[h,h,h],[-h,h,h]]
-          .forEach(o => verts.push([x*sp + o[0], y*sp + o[1], z*sp + o[2]]));
-        cubelets.push({ idx: [x, y, z], verts });
-      }
-      return { cubelets, move: null, nextAt: 800 };
-    }
-    function rotAxis(p, axis, ang){
-      const [x, y, z] = p, c = Math.cos(ang), s = Math.sin(ang);
-      if (axis === 0) return [x, y*c - z*s, y*s + z*c];
-      if (axis === 1) return [x*c + z*s, y, -x*s + z*c];
-      return [x*c - y*s, x*s + y*c, z];
-    }
-    function rubikGeom(st, t){
-      if (!st.move && t >= st.nextAt){
-        st.move = { axis: Math.floor(rnd() * 3), layer: Math.floor(rnd() * 3) - 1, dir: rnd() < 0.5 ? 1 : -1, start: t, dur: 2400 };
-      }
-      let ang = 0, mv = st.move;
-      if (mv){
-        const k = Math.min(1, (t - mv.start) / mv.dur);
-        ang = k * k * (3 - 2 * k) * Math.PI / 2 * mv.dir;
-        if (k >= 1){
-          const full = Math.PI / 2 * mv.dir;
-          st.cubelets.forEach(cb => {
-            if (cb.idx[mv.axis] === mv.layer){
-              cb.verts = cb.verts.map(q => rotAxis(q, mv.axis, full));
-              cb.idx = rotAxis(cb.idx, mv.axis, full).map(Math.round);
-            }
-          });
-          st.move = null; st.nextAt = t + 1400; mv = null; ang = 0;
-        }
-      }
-      const v = [], e = [];
-      st.cubelets.forEach(cb => {
-        const twisting = mv && cb.idx[mv.axis] === mv.layer;
-        const base = v.length;
-        cb.verts.forEach(q => v.push(twisting ? rotAxis(q, mv.axis, ang) : q));
-        e.push([base,base+1],[base+1,base+2],[base+2,base+3],[base+3,base],
-               [base+4,base+5],[base+5,base+6],[base+6,base+7],[base+7,base+4],
-               [base,base+4],[base+1,base+5],[base+2,base+6],[base+3,base+7]);
-      });
-      return { v, e };
-    }
-    function wave(){
-      /* loss-surface style grid; z recomputed per frame in drawShape */
-      const v = [], e = [], N = 11;
-      for (let i = 0; i < N; i++){
-        for (let j = 0; j < N; j++){
-          v.push([(i / (N - 1)) * 2 - 1, 0, (j / (N - 1)) * 2 - 1]);
-          if (i > 0) e.push([(i - 1) * N + j, i * N + j]);
-          if (j > 0) e.push([i * N + j - 1, i * N + j]);
-        }
-      }
-      return { v, e };
-    }
-    const sceneDefs = [
-      { sel: '#about',    shape: workspace(), side: 1,  spin: 0.0002,  col: '52,80,224', lw: 1.2, float: true, solid: true },
-      { sel: '#work',     shape: tree(),      side: -1, spin: 0.00022, col: '14,154,108', lw: 2.6, fat: true, label: 'DECISION TREE' },
-      { sel: '#skills',   shape: wave(),      side: 1,  spin: 0.00008, wave: true, col: '123,63,228', label: 'GRADIENT DESCENT' },
-      { sel: '#hobbies',  rubik: makeRubik(), side: 1,  spin: 0.00014, col: '52,80,224', label: "RUBIK'S CUBE", labelDrop: 0.18 }
-    ].map(s => ({ ...s, el: document.querySelector(s.sel) })).filter(s => s.el);
-
-    /* hold-and-drag: stable yaw (about vertical) + pitch (about horizontal) offsets,
-       no roll — the shape's axes never drift. */
-    let dragDef = null, dragX = 0, dragY = 0;
-    window.addEventListener('mousedown', e => {
-      for (const def of sceneDefs){
-        if (def._r && Math.hypot(e.clientX - def._cx, e.clientY - def._cy) < def._r){
-          dragDef = def; dragX = e.clientX; dragY = e.clientY;
-          document.body.style.userSelect = 'none';
-          break;
-        }
-      }
-    });
-    window.addEventListener('mousemove', e => {
-      if (!dragDef) return;
-      dragDef.yaw = (dragDef.yaw || 0) + (e.clientX - dragX) * 0.007;
-      dragDef.pitch = Math.max(-0.9, Math.min(0.9, (dragDef.pitch || 0) - (e.clientY - dragY) * 0.007));
-      dragX = e.clientX; dragY = e.clientY;
-    });
-    window.addEventListener('mouseup', () => { dragDef = null; document.body.style.userSelect = ''; });
-
-    function drawShape(def, t){
-      if (W < 980) return;                 /* no room in the margins on small screens */
-      const rect = def.el.getBoundingClientRect();
-      if (rect.bottom < -80 || rect.top > H + 80) return;
-      const mid = rect.top + rect.height / 2;
-      const dist = Math.abs(mid - H / 2) / (H * 0.85);
-      const vis = Math.max(0, 1 - dist);
-      const op = vis * 0.30;
-      if (op <= 0.008) return;
-      /* center each shape in the empty margin outside the 1040px content column */
-      const margin = Math.max((W - 1040) / 2, 0);
-      const cx = def.side > 0 ? W - margin / 2 - 30 : margin / 2 + 30;
-      let cy = mid + (mid - H / 2) * 0.15;               /* slight parallax lag */
-      if (def.float) cy += Math.sin(t * 0.0012) * 8;     /* gentle floating bob */
-      const scale = Math.min(margin * 0.72, Math.min(W, H) * 0.17) * (0.75 + vis * 0.25) * (def.mag || 1);
-      def._cx = cx; def._cy = cy; def._r = scale * 1.5;   /* hit area for drag-rotation */
-      /* accumulate spin so it can pause while the shape is held (no fighting the drag) */
-      if (def._lt === undefined) def._lt = t;
-      const dt = Math.min(t - def._lt, 60); def._lt = t;
-      if (dragDef !== def) def.baseYaw = (def.baseYaw || 0) + def.spin * dt;
-      const ry = (def.baseYaw || 0) + window.scrollY * (def.wave ? 0.0004 : 0.0013) + (def.yaw || 0);
-      const rx = (def.wave ? 0.95 : 0.42 + Math.sin(t * 0.00012) * 0.1) + (def.pitch || 0);
-      const cosY = Math.cos(ry), sinY = Math.sin(ry);
-      const cosX = Math.cos(rx), sinX = Math.sin(rx);
-      const PD = def.flat ? 12 : 3.4;   /* weaker perspective for flat-ish shapes (emoji) */
-      const proj = (x, y, z) => {
-        let px = x * cosY + z * sinY, pz = -x * sinY + z * cosY;   /* yaw about vertical */
-        let py = y * cosX - pz * sinX; pz = y * sinX + pz * cosX;  /* pitch about horizontal — no roll */
-        const f = PD / (PD + pz);
-        return [cx + px * scale * f, cy + py * scale * f, pz];
-      };
-      /* label: fixed under the shape, bobbing gently, never rotating */
-      if (def.label){
-        ctx.font = '10.5px "JetBrains Mono", monospace';
-        ctx.textAlign = 'center';
-        ctx.fillStyle = 'rgba(' + def.col + ',' + Math.min(op * 2.4, 0.8) + ')';
-        ctx.fillText(def.label, cx, def._cy + scale * (1.4 + (def.labelDrop || 0)) + Math.sin(t * 0.0018 + def.side) * 4);
-        ctx.textAlign = 'left';
-      }
-      /* convex loss surface: bowl z = f(x,y) with a gentle ripple */
-      const surf = (x, z) => 0.30 - 0.42 * (x * x + z * z)
-        + 0.05 * Math.sin(x * 3 + t * 0.0012) * Math.cos(z * 3 + t * 0.0009);
-
-      /* solid rubik cube: filled faces, painter's algorithm */
-      if (def.rubik){
-        const geom = rubikGeom(def.rubik, t);
-        const P = geom.v.map(([x, y, z]) => proj(x, y, z));
-        const FACES = [[0,1,2,3],[4,5,6,7],[0,1,5,4],[3,2,6,7],[1,2,6,5],[0,3,7,4]];
-        const faces = [];
-        for (let ci = 0; ci < geom.v.length / 8; ci++){
-          const b = ci * 8;
-          FACES.forEach(fi => {
-            const q = fi.map(i => P[b + i]);
-            faces.push({ q, d: (q[0][2] + q[1][2] + q[2][2] + q[3][2]) / 4 });
-          });
-        }
-        faces.sort((a, b) => b.d - a.d);          /* farthest first */
-        ctx.lineWidth = 1;
-        ctx.fillStyle = '#F7F7F4';
-        ctx.strokeStyle = 'rgba(' + def.col + ',' + Math.min(op * 1.5, 0.5) + ')';
-        faces.forEach(({ q }) => {
-          ctx.beginPath();
-          ctx.moveTo(q[0][0], q[0][1]);
-          for (let i = 1; i < 4; i++) ctx.lineTo(q[i][0], q[i][1]);
-          ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
-        });
-        return;
-      }
-
-      /* solid shape (desk / scale): opaque faces occlude via a bg underlayer; glass faces stay see-through */
-      if (def.solid){
-        const geom = def.build ? def.build(t) : def.shape;
-        const pts = geom.v.map(([x, y, z]) => proj(x, y, z));
-        const A = Math.min(op * 3.1, 0.94);
-        /* draw furniture (pri 0) then items (pri 1); far-to-near within each group */
-        const faces = geom.faces.map(f => {
-          const q = f.q.map(i => pts[i]);
-          return { q, col: f.col, sh: f.sh, pri: f.pri, glass: f.glass, ol: f.ol, d: q.reduce((s, p) => s + p[2], 0) / q.length };
-        }).sort((a, b) => (a.pri - b.pri) || (a.d - b.d));
-        faces.forEach(({ q, col, sh, glass, ol }) => {
-          const r = Math.round(col[0] * sh), g = Math.round(col[1] * sh), b = Math.round(col[2] * sh);
-          ctx.beginPath();
-          ctx.moveTo(q[0][0], q[0][1]);
-          for (let i = 1; i < q.length; i++) ctx.lineTo(q[i][0], q[i][1]);
-          ctx.closePath();
-          if (glass){
-            ctx.fillStyle = 'rgba(' + r + ',' + g + ',' + b + ',' + (A * 0.5) + ')';   /* see-through */
-          } else {
-            ctx.fillStyle = '#F7F7F4'; ctx.fill();                                       /* opaque underlayer occludes */
-            ctx.fillStyle = 'rgba(' + r + ',' + g + ',' + b + ',' + A + ')';
-          }
-          ctx.fill();
-          if (ol === 'none'){                                    /* smooth body — outline hidden (matches fill) */
-            ctx.strokeStyle = 'rgba(' + r + ',' + g + ',' + b + ',' + A + ')'; ctx.lineWidth = 1;
-          } else if (ol === 'black'){                            /* crisp black feature outline */
-            ctx.strokeStyle = 'rgba(24,20,16,' + Math.min(A + 0.1, 1) + ')'; ctx.lineWidth = 1.6;
-          } else {                                               /* default: darker shade of the fill */
-            ctx.strokeStyle = 'rgba(' + Math.round(r*0.6) + ',' + Math.round(g*0.6) + ',' + Math.round(b*0.6) + ',' + A + ')'; ctx.lineWidth = def.lw || 1;
-          }
-          ctx.stroke();
-        });
-        geom.lines.forEach(({ a, b, col }) => {
-          ctx.strokeStyle = 'rgba(' + col[0] + ',' + col[1] + ',' + col[2] + ',' + A + ')';
-          ctx.beginPath();
-          ctx.moveTo(pts[a][0], pts[a][1]);
-          ctx.lineTo(pts[b][0], pts[b][1]);
-          ctx.stroke();
-        });
-        return;
-      }
-
-      const geom = def.shape;
-      const pts = geom.v.map(([x, y, z]) => proj(x, def.wave ? surf(x, z) : y, z));
-      ctx.strokeStyle = 'rgba(' + def.col + ',' + (def.fat ? Math.min(op * 1.4, 0.5) : op) + ')';
-      ctx.lineWidth = def.lw || 1.25;
-      ctx.beginPath();
-      geom.e.forEach(([a, b]) => {
-        ctx.moveTo(pts[a][0], pts[a][1]);
-        ctx.lineTo(pts[b][0], pts[b][1]);
-      });
-      ctx.stroke();
-      if (def.fat){
-        /* solid disc nodes for the decision tree */
-        ctx.fillStyle = 'rgba(' + def.col + ',' + Math.min(op * 2.2, 0.75) + ')';
-        pts.forEach(p => {
-          ctx.beginPath();
-          ctx.arc(p[0], p[1], 5, 0, Math.PI * 2);
-          ctx.fill();
-        });
-      } else {
-        ctx.fillStyle = 'rgba(' + def.col + ',' + Math.min(op * 1.6, 0.55) + ')';
-        pts.forEach(p => { ctx.fillRect(p[0] - 1.5, p[1] - 1.5, 3, 3); });
-      }
-
-      /* gradient descent on the bowl: several balls race to the minimum */
-      if (def.wave){
-        if (!def.balls){
-          def.balls = [0.4, 2.5, 4.6].map((a, i) => ({
-            x: Math.cos(a) * 0.92, z: Math.sin(a) * 0.92,
-            a, trail: [], wait: i * 26, decay: 0.955 + i * 0.006
-          }));
-        }
-        def.balls.forEach(B => {
-          if (B.wait > 0){
-            B.wait--;
-            if (B.wait === 0){
-              B.a += 2.1 + B.decay;
-              B.x = Math.cos(B.a) * 0.92;
-              B.z = Math.sin(B.a) * 0.92;
-              B.trail = [];
-            }
-          } else {
-            B.x *= B.decay; B.z *= B.decay;    /* GD step on the convex quadratic */
-            B.trail.push([B.x, B.z]);
-            if (B.trail.length > 40) B.trail.shift();
-            if (B.x * B.x + B.z * B.z < 0.0035) B.wait = 14 + Math.floor(rnd() * 30);
-          }
-          B.trail.forEach(([tx, tz], i) => {
-            const tp = proj(tx, surf(tx, tz) - 0.05, tz);
-            ctx.fillStyle = 'rgba(' + def.col + ',' + (op * 1.5 * (i / B.trail.length)) + ')';
-            ctx.fillRect(tp[0] - 1, tp[1] - 1, 2, 2);
-          });
-          if (B.wait === 0 || B.trail.length){
-            const bp = proj(B.x, surf(B.x, B.z) - 0.07, B.z);
-            ctx.save();
-            ctx.shadowColor = 'rgba(' + def.col + ',0.8)';
-            ctx.shadowBlur = 8;
-            ctx.fillStyle = 'rgba(' + def.col + ',' + Math.min(op * 2.4, 0.7) + ')';
-            ctx.beginPath();
-            ctx.arc(bp[0], bp[1], 3.4, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.restore();
-          }
-        });
-      }
-    }
-
-    function frame(t){
-      ctx.clearRect(0, 0, W, H);
-
-      /* wireframes */
-      sceneDefs.forEach(def => drawShape(def, t));
-
-      /* scroll-driven DNN on foreground canvas */
-      fctx.clearRect(0, 0, W, H);
-      if (introStage && W > 760){
-        const r = introStage.getBoundingClientRect();
-        const span = r.height - H;
-        const p = span > 60 ? Math.max(0, Math.min(1, -r.top / span)) : 0;
-        const form = smooth(0.04, 0.45, p);
-        const dissolve = smooth(0.80, 0.985, p);      /* net scatters back into dust */
-        const formation = form * (1 - dissolve);
-        const after = Math.max(0, Math.min(1, (H - r.bottom) / (H * 0.45)));
-        const dust = (1 - after) * (1 - after);        /* dust fully fades past the intro */
-        const cx = W / 2, cy = H / 2;
-        const lw = Math.min(W * 0.78, 1080);
-        const lh = Math.min(H * 0.68, 560);
-        let hovered = null;
-        if (dust > 0.01){
-          for (const nd of net){
-            const tx = cx + (nd.li / (LAYERS.length - 1) - 0.5) * lw;
-            const ty = cy + (nd.i - (nd.n - 1) / 2) * (lh / MAXROW);
-            const wob = Math.sin(t * 0.0011 + nd.ph) * 4 * (0.35 + 0.65 * formation);
-            nd.x = nd.nx * W + (tx - nd.nx * W) * formation;   /* stationary — no mouse parallax */
-            nd.y = nd.ny * H + (ty - nd.ny * H) * formation + wob;
-          }
-          /* edges from the precomputed list, colored by source layer */
-          if (formation > 0.03){
-            fctx.lineWidth = 1;
-            for (let li = 0; li < edgesByLayer.length; li++){
-              fctx.strokeStyle = 'rgba(' + LAYER_COLS[li] + ',' + 0.14 * formation + ')';
-              fctx.beginPath();
-              for (const [a, b] of edgesByLayer[li]){ fctx.moveTo(a.x, a.y); fctx.lineTo(b.x, b.y); }
-              fctx.stroke();
-            }
-          }
-          /* nodes: smooth hover pop */
-          hovered = (formation > 0.7 && mouse.x > -999)
-            ? net.reduce((best, nd) => {
-                const d = Math.hypot(nd.x - mouse.x, nd.y - mouse.y);
-                return d < 34 && (!best || d < best.d) ? { nd, d } : best;
-              }, null)
-            : null;
-          for (const nd of net){
-            /* nodes swell smoothly as the cursor nears, with distance falloff */
-            const dm = mouse.x > -999 ? Math.hypot(nd.x - mouse.x, nd.y - mouse.y) : 1e9;
-            const tgt = formation > 0.6 ? Math.max(0, 1 - dm / 95) : 0;
-            nd.hs += (tgt - nd.hs) * 0.18;
-            const rad = (3.6 + 2.4 * formation) * (1 + 0.9 * nd.hs) * (1 - 0.3 * dissolve);
-            /* color darkens toward ink as the net dissolves, then fades away */
-            const c0 = LAYER_RGB[nd.li];
-            const cr = Math.round(c0[0] + (20 - c0[0]) * dissolve);
-            const cg = Math.round(c0[1] + (23 - c0[1]) * dissolve);
-            const cb = Math.round(c0[2] + (26 - c0[2]) * dissolve);
-            const alpha = ((0.45 + 0.45 * form) * (1 - dissolve) + 0.28 * dissolve) * dust;
-            fctx.fillStyle = 'rgba(' + cr + ',' + cg + ',' + cb + ',' + alpha + ')';   /* flat fill — no per-node glow */
-            fctx.beginPath();
-            fctx.arc(nd.x, nd.y, rad, 0, Math.PI * 2);
-            fctx.fill();
-          }
-          /* label under the network: bobs, never rotates, fades with the net */
-          if (formation > 0.2){
-            fctx.font = '11px "JetBrains Mono", monospace';
-            fctx.textAlign = 'center';
-            fctx.fillStyle = 'rgba(52,80,224,' + 0.75 * formation * dust + ')';
-            fctx.fillText('DEEP NEURAL NETWORK — 6·11·15·15·11·6', cx, cy + lh / 2 + 52 + Math.sin(t * 0.0018) * 4);
-            fctx.textAlign = 'left';
-          }
-        }
-        /* futuristic HUD readout on hover */
-        if (hovered){
-          const nd = hovered.nd;
-          const col = LAYER_COLS[nd.li];
-          /* one cheap glow, only on the hovered node */
-          fctx.save();
-          fctx.shadowColor = 'rgba(' + col + ',0.9)';
-          fctx.shadowBlur = 14;
-          fctx.fillStyle = 'rgba(' + col + ',0.95)';
-          fctx.beginPath();
-          fctx.arc(nd.x, nd.y, 4.5, 0, Math.PI * 2);
-          fctx.fill();
-          fctx.restore();
-          /* growing ring around the hovered node, sized like the old cursor ring */
-          fctx.strokeStyle = 'rgba(' + col + ',0.8)';
-          fctx.lineWidth = 1.5;
-          fctx.beginPath();
-          fctx.arc(nd.x, nd.y, 17 + 10 * nd.hs, 0, Math.PI * 2);
-          fctx.stroke();
-          const bw = 168, bh = 66;
-          let bx = nd.x + 20, by = nd.y - bh - 14;
-          if (bx + bw > W - 12) bx = nd.x - bw - 20;
-          if (by < 12) by = nd.y + 18;
-          fctx.strokeStyle = 'rgba(' + col + ',0.85)';
-          fctx.lineWidth = 1;
-          fctx.beginPath();
-          fctx.moveTo(nd.x, nd.y);
-          fctx.lineTo(bx + (bx > nd.x ? 0 : bw), by + bh);
-          fctx.stroke();
-          fctx.fillStyle = 'rgba(20,23,26,0.88)';
-          fctx.fillRect(bx, by, bw, bh);
-          fctx.strokeRect(bx, by, bw, bh);
-          /* corner ticks */
-          fctx.beginPath();
-          fctx.moveTo(bx - 4, by + 8); fctx.lineTo(bx - 4, by - 4); fctx.lineTo(bx + 8, by - 4);
-          fctx.moveTo(bx + bw + 4, by + bh - 8); fctx.lineTo(bx + bw + 4, by + bh + 4); fctx.lineTo(bx + bw - 8, by + bh + 4);
-          fctx.stroke();
-          const act = 0.5 + 0.5 * Math.sin(t * 0.0008 + nd.ph);
-          fctx.font = '10px "JetBrains Mono", monospace';
-          fctx.fillStyle = 'rgba(' + col + ',1)';
-          fctx.fillText('NODE ' + nd.li + '-' + String(nd.i).padStart(2, '0'), bx + 10, by + 16);
-          fctx.fillStyle = 'rgba(247,247,244,0.85)';
-          fctx.fillText('layer  : ' + LAYER_NAMES[nd.li], bx + 10, by + 30);
-          fctx.fillText('act    : ' + act.toFixed(3), bx + 10, by + 43);
-          fctx.fillText('weight : ' + nd.w.toFixed(3), bx + 10, by + 56);
-        }
-      }
-
-      if (!reduced) requestAnimationFrame(frame);
-    }
-
-    if (reduced){
-      frame(0);            /* single static frame */
-    } else {
-      requestAnimationFrame(frame);
-    }
-  })();
-
-  /* ---------- SMOOTH SCROLLING (Lenis) + INTRO TIMELINE (GSAP) ---------- */
-  (function(){
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const coarse = window.matchMedia('(pointer: coarse)').matches;
-
-    if (window.Lenis && !reduced && !coarse){
-      const lenis = new Lenis({ duration: 1.1 });
-      (function raf(time){ lenis.raf(time); requestAnimationFrame(raf); })(0);
-      /* route anchor clicks through Lenis */
-      document.querySelectorAll('a[href^="#"]').forEach(a => {
-        a.addEventListener('click', e => {
-          const el = document.querySelector(a.getAttribute('href'));
-          if (el){ e.preventDefault(); lenis.scrollTo(el, { offset: -70 }); }
-        });
-      });
-    }
-
-    if (window.gsap && window.ScrollTrigger && !reduced){
-      gsap.registerPlugin(ScrollTrigger);
-      const tl = gsap.timeline({
-        scrollTrigger: { trigger: '.intro-stage', start: 'top top', end: 'bottom bottom', scrub: 0.4 }
-      });
-      tl.to({}, { duration: 0.22 });                                /* hold name while noise gathers */
-      tl.to('.intro-name', { opacity: 0, scale: 0.92, filter: 'blur(10px)', ease: 'none', duration: 0.3 });
-      tl.to({}, { duration: 0.48 });                                /* formed DNN owns the viewport */
-      gsap.to('.scroll-hint', {
-        scrollTrigger: { trigger: '.intro-stage', start: 'top top', end: '12% top', scrub: true },
-        opacity: 0, ease: 'none'
-      });
-
-      /* section headings: simple character blend-in, replays whenever it enters view */
-      document.querySelectorAll('.section-head h2').forEach(h => {
-        const chars = h.textContent.split('');
-        h.textContent = '';
-        chars.forEach(c => {
-          const s = document.createElement('span');
-          s.className = 'ch';
-          s.textContent = c;
-          h.appendChild(s);
-        });
-        const spans = h.querySelectorAll('.ch');
-        const blend = () => gsap.fromTo(spans,
-          { opacity: 0, yPercent: 40, filter: 'blur(6px)' },
-          { opacity: 1, yPercent: 0, filter: 'blur(0px)', duration: 0.55, ease: 'power2.out', stagger: 0.03, overwrite: true });
-        ScrollTrigger.create({ trigger: h, start: 'top 92%', onEnter: blend, onEnterBack: blend });
-      });
-
-      /* gentle parallax on the hero card */
-      gsap.to('.chart-card', {
-        scrollTrigger: { trigger: '.hero', start: 'top bottom', end: 'bottom top', scrub: true },
-        y: -34, ease: 'none'
-      });
-    }
-
-  })();
-</script>
 </body>
 </html>
