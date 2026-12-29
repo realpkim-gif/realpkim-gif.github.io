@@ -1,4 +1,4 @@
-/* Page frame: width, navbar, numbered sections, footer. */
+/* Page frame: width, grid, navbar, sections, footer. */
 .wrap {
   width: 100%;
   max-width: calc(var(--page) + 2 * var(--gutter));
@@ -6,16 +6,20 @@
   padding-inline: var(--gutter);
 }
 
+/* Twelve columns. Sections place things unevenly on it. */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--gap);
+}
+
 /* ---------- Navbar ---------- */
 .site-header {
   position: sticky;
   top: 0;
   z-index: 10;
-  background: var(--nav-bg);
-  border-bottom: 1px solid var(--line);
-}
-@supports (backdrop-filter: blur(1px)) {
-  .site-header { backdrop-filter: blur(10px); }
+  color: var(--on-brand);
+  background: var(--brand);
 }
 
 .nav {
@@ -26,17 +30,16 @@
 }
 
 .logo {
-  text-transform: uppercase;
   display: inline-flex;
   align-items: center;
   min-width: var(--target);
   min-height: var(--target);
   margin-right: auto;
-  font-family: var(--font-display);
-  font-size: 0.8125rem;
-  font-weight: 400;
+  font-size: 1.0625rem;
+  font-stretch: 125%;
+  font-weight: 800;
+  letter-spacing: -0.03em;
 }
-.logo b { color: var(--violet); font-weight: inherit; }
 .logo-short { display: none; }
 
 .nav-links { display: flex; gap: var(--space-1); }
@@ -46,19 +49,21 @@
   align-items: center;
   min-height: var(--target);
   padding-inline: var(--space-3);
-  color: var(--muted);
   font-size: var(--text-sm);
-  transition: color var(--ease);
+  font-weight: 500;
 }
-.nav-links a:hover,
-.nav-links a[aria-current] { color: var(--text); }
-.nav-links a[aria-current]::after {
+.nav-links a::after {
   content: "";
   position: absolute;
   inset: auto var(--space-3) 0.5rem;
   height: 2px;
-  background: var(--accent);
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--ease);
 }
+.nav-links a:hover::after,
+.nav-links a[aria-current]::after { transform: scaleX(1); }
 .nav-extra { display: none; }
 .nav-toggle { display: none; }
 
@@ -77,8 +82,9 @@
     padding-inline: var(--space-3);
     font-size: var(--text-sm);
     font-weight: 600;
-    border: 1px solid var(--control);
-    border-radius: var(--radius);
+    border: 1.5px solid currentColor;
+    border-radius: 99rem;
+    padding-inline: var(--space-4);
   }
   .is-enhanced .nav-links {
     display: none;
@@ -87,8 +93,7 @@
     flex-direction: column;
     gap: 0;
     padding: var(--space-2) var(--gutter) var(--space-4);
-    background: var(--surface);
-    border-block: 1px solid var(--line);
+    background: var(--brand);
   }
   .is-enhanced.is-open .nav-links { display: flex; }
   .is-enhanced .nav-links a {
@@ -97,8 +102,8 @@
     padding-inline: 0;
     font-size: var(--text-md);
   }
-  .is-enhanced .nav-links li + li { border-top: 1px solid var(--line); }
-  .is-enhanced .nav-links a[aria-current]::after { inset: auto auto 0.6rem 0; width: 1.5rem; }
+  .is-enhanced .nav-links li + li { border-top: 1px solid color-mix(in srgb, currentColor 30%, transparent); }
+  .is-enhanced .nav-links a::after { inset: auto auto 0.6rem 0; width: 1.5rem; }
 }
 
 @media (max-width: 480px) {
@@ -106,35 +111,28 @@
   .logo-short { display: inline; }
 }
 
-/* ---------- Numbered sections ---------- */
-.section {
-  padding-block: var(--section);
-  border-top: 1px solid var(--line);
-}
-.section-head {
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-2);
-  margin-bottom: clamp(2rem, 4vw, 3.25rem);
-}
-.section-num {
-  color: var(--violet);
-  min-width: 2rem; /* keeps every heading on the same edge */
-  font-family: var(--font-display);
-  font-size: var(--text-label);
-}
+/* ---------- Sections ---------- */
+.section { position: relative; padding-block: var(--section); }
+main { overflow-x: clip; }
+.section .wrap { position: relative; }
+.section-head { margin-bottom: clamp(3rem, 7vw, 7rem); }
 .section-head h2 {
-  text-transform: uppercase;
-  font-family: var(--font-display);
-  font-size: var(--text-xl);
-  font-weight: 400;
-  letter-spacing: -0.03em;
+  margin-left: -0.05em; /* the letters' own side space hangs outside the edge */
+  font-size: var(--text-2xl);
+  font-stretch: 125%;
+  font-weight: 800;
+  letter-spacing: -0.055em;
+  line-height: 0.92;
 }
+
+/* Loose pieces of the ball, drifting at their own speed (js/parallax.js). */
+.drift { position: absolute; pointer-events: none; }
+@media (max-width: 760px) { .drift { scale: 0.6; } }
+@media print { .drift { display: none; } }
 
 /* ---------- Footer ---------- */
 .site-footer {
   padding-block: var(--space-6);
-  border-top: 1px solid var(--line);
 }
 .footer-row {
   display: flex;
@@ -144,7 +142,7 @@
   gap: var(--space-2) var(--space-6);
 }
 .footer-links { display: flex; flex-wrap: wrap; gap: 0 var(--space-5); }
-.footer-note { color: var(--faint); font-size: var(--text-sm); }
+.footer-note { color: var(--muted); font-size: var(--text-sm); }
 
 @media print {
   .site-header { position: static; }

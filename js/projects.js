@@ -31,7 +31,7 @@
     });
   });
 
-  /* Links such as the planet labels open their project before the page scrolls to it. */
+  /* Links such as the three results open their project before the page scrolls to it. */
   const openTarget = (hash) => {
     const target = hash.length > 1 && document.getElementById(hash.slice(1));
     const details = target && target.querySelector(":scope > .project-details");
@@ -48,4 +48,62 @@
   openTarget(location.hash);
 
   window.addEventListener("beforeprint", () => all.forEach((details) => { details.open = true; }));
+})();
+
+/* Preview: a closed project's picture follows the cursor across its row (GSAP, mouse only). */
+(() => {
+  "use strict";
+
+  const { gsap } = window;
+  if (!gsap) return;
+
+  gsap.matchMedia().add("(min-width: 1081px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)", () => {
+    const peek = document.createElement("div");
+    peek.className = "peek";
+    peek.setAttribute("aria-hidden", "true");
+    const image = new Image();
+    image.alt = "";
+    peek.append(image);
+    document.body.append(peek);
+    gsap.set(peek, { xPercent: -50, yPercent: -50, scale: 0.6, autoAlpha: 0 });
+
+    const x = gsap.quickTo(peek, "x", { duration: 0.6, ease: "power3.out" });
+    const y = gsap.quickTo(peek, "y", { duration: 0.6, ease: "power3.out" });
+    const turn = gsap.quickTo(peek, "rotation", { duration: 0.6, ease: "power3.out" });
+    const show = () => gsap.to(peek, { scale: 1, autoAlpha: 1, duration: 0.35, ease: "power3.out", overwrite: "auto" });
+    const hide = () => gsap.to(peek, { scale: 0.6, autoAlpha: 0, duration: 0.25, overwrite: "auto" });
+
+    const list = document.querySelector(".project-list");
+    const listeners = [...list.querySelectorAll(".project-details")].map((details) => {
+      const summary = details.querySelector("summary");
+      const enter = (event) => {
+        if (details.open) return;
+        image.src = details.querySelector("figure img").src;
+        if (gsap.getProperty(peek, "opacity") < 0.05) gsap.set(peek, { x: event.clientX, y: event.clientY });
+        show();
+      };
+      summary.addEventListener("pointerenter", enter);
+      summary.addEventListener("pointerleave", hide);
+      summary.addEventListener("click", hide);
+      return () => {
+        summary.removeEventListener("pointerenter", enter);
+        summary.removeEventListener("pointerleave", hide);
+        summary.removeEventListener("click", hide);
+      };
+    });
+    const follow = (event) => {
+      x(event.clientX);
+      y(event.clientY);
+      turn(gsap.utils.clamp(-9, 9, event.movementX * 0.6));
+    };
+    list.addEventListener("pointermove", follow);
+    window.addEventListener("scroll", hide, { passive: true });
+
+    return () => {
+      listeners.forEach((remove) => remove());
+      list.removeEventListener("pointermove", follow);
+      window.removeEventListener("scroll", hide);
+      peek.remove();
+    };
+  });
 })();

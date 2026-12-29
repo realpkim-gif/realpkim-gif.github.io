@@ -1,0 +1,638 @@
+/* The 3D planet: it waits in the opening, bursts, rebuilds itself in the hero, comes apart
+   as you scroll away and comes back together in Get in touch. One scene does all of it.
+
+   three.js draws it, GSAP times it, and a studio HDRI lights it. The shatter follows
+   "Exploding 3D Objects with Three.js" by Yuri Artiukh for Codrops
+   (https://tympanus.net/codrops/?p=39110), whose pieces are in assets/models/shards.js.
+
+   Where the ball sits is set in CSS: it fills the .ball box of the section on screen.
+   The head of index.html decides whether the opening runs (.intro-on). With reduced motion,
+   or if anything fails to load, the still picture in .ball stays instead. */
+(() => {
+  "use strict";
+
+  const THREE_BASE = "https://cdn.jsdelivr.net/npm/three@0.188.0";
+  const HDRI_URL = "https://cdn.jsdelivr.net/npm/@pmndrs/assets@1.7.0/hdri/studio.exr.js"; // Poly Haven, CC0
+  // Mars surface color and elevation, by James Hastings-Trew (planetpixelemporium.com). Free to use
+  // in a project but not to redistribute, so they are linked, not copied into this repository.
+  const SKIN = "https://cdn.jsdelivr.net/gh/jeromeetienne/threex.planets@3de707594b1178ba32c62199bf29efdf90f59cf0/images/";
+  const RING_TEXT = "Patrick Kim";
+  const token = (name) => getComputedStyle(document.documentElement).getPropertyValue(`--ball-${name}`).trim();
+
+  const root = document.documentElement;
+  const intro = document.getElementById("intro");
+  const covered = [document.querySelector("main"), document.querySelector(".site-footer")];
+  const { gsap, ScrollTrigger } = window;
+  const isOn = () => root.classList.contains("intro-on");
+
+  let burst = null; // set once the scene is ready
+
+  /* Hands the page over: unlocks scrolling and starts the hero entrance. */
+  const reveal = () => {
+    if (!isOn()) return;
+    root.classList.remove("intro-on");
+    covered.forEach((element) => { element.inert = false; });
+    window.dispatchEvent(new Event("intro:reveal"));
+  };
+  const enter = () => {
+    if (!isOn()) return;
+    if (burst) burst();
+    else reveal();
+  };
+
+  /* ---------- Ways in ---------- */
+  if (isOn()) {
+    document.addEventListener("click", (event) => {
+      if (!isOn()) return;
+      const control = event.target.closest(".site-header a, .site-header button, .skip-link");
+      if (!control) enter();
+      // Section links go straight there. Email and the menu work without leaving the opening.
+      else if (control.hash) reveal();
+    }, true);
+    document.addEventListener("keydown", (event) => {
+      const isModified = event.ctrlKey || event.metaKey || event.altKey;
+      const isPassive = ["Tab", "Shift", "Control", "Alt", "Meta", "CapsLock"].includes(event.key);
+      if (!isOn() || isModified || isPassive || event.target.closest("a, button")) return;
+      event.preventDefault();
+      enter();
+    });
+    // Scrolling counts too, but the page itself holds still until the burst hands over.
+    ["wheel", "touchmove"].forEach((type) => window.addEventListener(type, (event) => {
+      if (!isOn()) return;
+      event.preventDefault();
+      enter();
+    }, { passive: false }));
+    // A reload restores the old scroll position: go straight back to it.
+    window.addEventListener("scroll", () => window.scrollY > 0 && reveal(), { passive: true });
+    if (window.matchMedia("(pointer: coarse)").matches) intro.querySelector("button").textContent = "Tap to enter";
+  }
+
+  /* ---------- Loading ---------- */
+  const loadScript = (src) => new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = src;
+    script.onload = resolve;
+    script.onerror = reject;
+    document.head.append(script);
+  });
+
+  /* Format: Uint16 count, then (vertex values, index count) per shard; Int16 positions
+     scaled by 32000; Uint16 indices. */
+  const readShards = () => {
+    const bytes = Uint8Array.from(atob(window.BALL_SHARDS), (char) => char.charCodeAt(0)).buffer;
+    const count = new Uint16Array(bytes, 0, 1)[0];
+    const sizes = new Uint16Array(bytes, 2, count * 2);
+    const totals = [0, 0];
+    sizes.forEach((size, i) => { totals[i % 2] += size * (i % 2 ? 1 : 3); });
+    const start = 2 + count * 4;
+    const positions = new Int16Array(bytes, start, totals[0]);
+    const indices = new Uint16Array(bytes, start + totals[0] * 2, totals[1]);
+    let p = 0;
+    let q = 0;
+    return Array.from({ length: count }, (_, i) => ({
+      positions: positions.subarray(p, p += sizes[i * 2] * 3),
+      indices: indices.subarray(q, q += sizes[i * 2 + 1]),
+    }));
+  };
+
+  /* Same numbers every visit, so the live ball matches its still picture. */
+  let seed = 11;
+  const random = () => {
+    seed = (seed * 16807) % 2147483647;
+    return seed / 2147483647;
+  };
+
+  /* ---------- Scene ---------- */
+  const build = (THREE, hdri, skin) => {
+    const { Vector3, Color } = THREE;
+    const CAMERA = 10;
+    const renderer = new THREE.WebGLRenderer({
+      antialias: true, alpha: true, powerPreference: "high-performance",
+      failIfMajorPerformanceCaveat: true, // no graphics card: the still picture is smoother
+    });
+    let sharpness = Math.min(window.devicePixelRatio, 1.75);
+    renderer.setPixelRatio(sharpness);
+    renderer.toneMapping = THREE.NeutralToneMapping;
+    renderer.toneMappingExposure = 0.95;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.VSMShadowMap; // soft without grain
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(26, 1, 0.1, 60);
+    const pixelsHigh = 2 * CAMERA * Math.tan(THREE.MathUtils.degToRad(13)); // scene units from top to bottom
+
+    /* Studio: the HDRI gives reflections and fill, one key light gives the shadow. */
+    if (hdri) {
+      hdri.mapping = THREE.EquirectangularReflectionMapping;
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      scene.environment = pmrem.fromEquirectangular(hdri).texture;
+      scene.environmentIntensity = 0.85;
+      pmrem.dispose();
+      hdri.dispose();
+    } else {
+      scene.add(new THREE.HemisphereLight("#ffffff", "#9dbcff", 2.2));
+    }
+
+    const place = new THREE.Group(); // where the ball is and how big
+    const world = new THREE.Group(); // how it is turned
+    const ball = new THREE.Group();
+    world.add(ball);
+    place.add(world);
+    scene.add(place);
+
+    const key = new THREE.DirectionalLight("#ffffff", 2.6);
+    key.position.set(-3.2, 4.4, 5.5);
+    key.castShadow = true;
+    key.shadow.mapSize.set(1024, 1024);
+    key.shadow.radius = 7;
+    key.shadow.blurSamples = 16;
+    key.shadow.bias = -0.0006;
+    key.shadow.normalBias = 0.03;
+    place.add(key, key.target);
+
+    /* The studio wall: only the shadow on it is drawn, over the page's own blue. */
+    const wall = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.ShadowMaterial({ color: token("shadow"), opacity: 0.42 }));
+    wall.position.z = -1.5;
+    wall.receiveShadow = true;
+    place.add(wall);
+
+    /* Glowing core, seen through the cracks and the broken side. */
+    const core = new THREE.Mesh(
+      new THREE.SphereGeometry(0.66, 64, 48),
+      new THREE.MeshBasicMaterial({ color: new Color(token("core")).multiplyScalar(1.3), toneMapped: false })
+    );
+    ball.add(core);
+    const glow = new THREE.PointLight(token("core"), 5, 0, 1.6);
+    ball.add(glow);
+
+    /* The planet, painted per pixel from where each point sat before it cracked (home).
+       Outside: a skin of real Mars terrain, graded to the site's orange, with ridges raised
+       from its elevation map and hollows shaded. Inside: crust, mantle and hot rock.
+       Without the maps, noise stands in for the terrain. */
+    const NOISE = `
+      float hash(vec3 p) { p = fract(p * 0.3183 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+      float noise(vec3 p) {
+        vec3 i = floor(p), f = fract(p);
+        f = f * f * (3.0 - 2.0 * f);
+        return mix(
+          mix(mix(hash(i), hash(i + vec3(1, 0, 0)), f.x), mix(hash(i + vec3(0, 1, 0)), hash(i + vec3(1, 1, 0)), f.x), f.y),
+          mix(mix(hash(i + vec3(0, 0, 1)), hash(i + vec3(1, 0, 1)), f.x), mix(hash(i + vec3(0, 1, 1)), hash(i + vec3(1, 1, 1)), f.x), f.y),
+          f.z);
+      }
+      float cloudy(vec3 p) { return noise(p) * 0.5 + noise(p * 2.1) * 0.27 + noise(p * 4.3) * 0.15 + noise(p * 8.7) * 0.08; }
+      /* Dust in the air: long wisps, open above the cracked side. */
+      uniform float drift;
+      float dustAt(vec3 at) {
+        float c = cos(drift), s = sin(drift);
+        vec3 p = vec3(at.x * c - at.z * s, at.y, at.x * s + at.z * c);
+        float wisps = cloudy(p * vec3(2.4, 6.5, 2.4) + cloudy(p * 3.0) * 1.6);
+        return smoothstep(0.5, 0.74, wisps) * smoothstep(0.35, 0.75, distance(at, vec3(BROKEN)));
+      }`;
+    const broken = new Vector3(-0.6, -0.42, 0.68).normalize(); // the side that is cracked open
+    const defines = { BROKEN: broken.toArray().map((n) => n.toFixed(4)).join(", ") };
+    const drift = { value: 0 };
+    const ridge = { value: 0 };
+    const colors = Object.fromEntries(["shell", "light", "dark", "mantle", "inside", "scatter"]
+      .map((name) => [name, { value: new Color(token(name)) }]));
+
+    if (skin) {
+      skin.forEach((map) => {
+        map.wrapS = THREE.RepeatWrapping;
+        map.anisotropy = 4;
+      });
+      defines.HAS_SKIN = "";
+    }
+    const planet = new THREE.MeshPhysicalMaterial({
+      roughness: 0.85, metalness: 0, specularIntensity: 0.15, clearcoat: 0.08, clearcoatRoughness: 0.4, defines,
+    });
+    planet.onBeforeCompile = (shader) => {
+      Object.assign(shader.uniforms, colors, { drift, ridge });
+      if (skin) Object.assign(shader.uniforms, { surfaceMap: { value: skin[0] }, heightMap: { value: skin[1] } });
+      shader.vertexShader = `attribute vec4 home;\nvarying vec4 vHome;\n${shader.vertexShader}`
+        .replace("#include <begin_vertex>", "#include <begin_vertex>\nvHome = home;");
+      shader.fragmentShader = `
+        uniform vec3 shell, light, dark, mantle, inside, scatter;
+        uniform float ridge;
+        varying vec4 vHome;
+        ${NOISE}
+        #ifdef HAS_SKIN
+          uniform sampler2D surfaceMap, heightMap;
+          vec2 mapAt(vec3 at) { return vec2(atan(at.z, -at.x) / 6.28319 + 0.5, asin(clamp(at.y, -1.0, 1.0)) / 3.14159 + 0.5); }
+          float heightAt(vec3 at, float blur) { return textureLod(heightMap, mapAt(at), blur).r; }
+          float surfaceAt(vec3 at, float blur) { return dot(textureLod(surfaceMap, mapAt(at), blur).rgb, vec3(0.45, 0.4, 0.15)); }
+        #else
+          float heightAt(vec3 at, float blur) { return 1.0 - abs(cloudy(at * 4.0) * 2.0 - 1.0) * (1.0 - blur * 0.1); }
+          float surfaceAt(vec3 at, float blur) { return cloudy(at * 2.6 + 4.0) * 0.55; }
+        #endif
+        vec3 tilt(vec3 position, vec3 normal, float dx, float dy) {
+          vec3 sx = dFdx(position), sy = dFdy(position);
+          vec3 r1 = cross(sy, normal), r2 = cross(normal, sx);
+          float det = dot(sx, r1);
+          return normalize(abs(det) * normal - sign(det) * (dx * r1 + dy * r2));
+        }
+        ${shader.fragmentShader}`
+        .replace("#include <color_fragment>", `
+        vec3 at = normalize(vHome.xyz);
+        vec3 atX = dFdx(at), atY = dFdy(at);
+        float blur = max(0.0, log2(max(length(atX), length(atY)) * 163.0));
+        float ground = heightAt(at, blur);
+        {
+          float depth = length(vHome.xyz) + (cloudy(vHome.xyz * 7.0) - 0.5) * 0.05;
+          vec3 rock = mix(inside, mantle, smoothstep(0.7, 0.76, depth));
+          rock = mix(rock, dark, smoothstep(0.9, 0.93, depth));
+
+          float tone = surfaceAt(at, blur);
+          vec3 land = mix(dark * 0.55, dark, smoothstep(0.14, 0.34, tone));
+          land = mix(land, shell, smoothstep(0.3, 0.52, tone));
+          land = mix(land, light, smoothstep(0.56, 0.92, tone));
+          float hollow = ground - heightAt(at, blur + 4.5); // lower than its surroundings
+          land *= clamp(1.0 + hollow * 3.6, 0.35, 1.25);
+          land *= 1.0 - 0.45 * dustAt(normalize(at + vec3(-0.03, 0.045, 0.0))); // shadow of the dust above
+          diffuseColor.rgb = mix(rock, land, step(0.5, vHome.w));
+        }`)
+        .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>
+        if (vHome.w > 0.5) {
+          normal = tilt(-vViewPosition, normal,
+            (heightAt(normalize(at + atX), blur) - ground) * ridge,
+            (heightAt(normalize(at + atY), blur) - ground) * ridge);
+        }`)
+        /* Light from behind passes through thin edges: subsurface scattering, approximated as in
+           Barré-Brisebois and Bouchard, "Approximating Translucency", 2011. */
+        .replace("#include <lights_fragment_end>", `#include <lights_fragment_end>
+        {
+          vec3 eye = normalize(vViewPosition);
+          vec3 behind = normalize(vec3(0.75, -0.45, -0.7));
+          float through = pow(saturate(dot(eye, -normalize(behind + normal * 0.55))), 3.0);
+          float thin = pow(1.0 - saturate(dot(normal, eye)), 2.2);
+          totalEmissiveRadiance += scatter * diffuseColor.rgb * (through * 0.3 + thin * 0.4);
+        }`);
+    };
+
+    /* A separate layer of air above the ground: drifting dust and a bright edge. */
+    const air = new THREE.Mesh(
+      new THREE.SphereGeometry(1.03, 96, 64),
+      new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        defines,
+        uniforms: { drift, light: colors.light, amount: { value: 1 } },
+        vertexShader: `
+          varying vec3 vAt, vNormalSeen, vEye;
+          void main() {
+            vAt = normalize(position);
+            vec4 seen = modelViewMatrix * vec4(position, 1.0);
+            vNormalSeen = normalize(normalMatrix * normal);
+            vEye = normalize(-seen.xyz);
+            gl_Position = projectionMatrix * seen;
+          }`,
+        fragmentShader: `
+          uniform vec3 light;
+          uniform float amount;
+          varying vec3 vAt, vNormalSeen, vEye;
+          ${NOISE}
+          void main() {
+            vec3 at = normalize(vAt);
+            vec3 normal = normalize(vNormalSeen);
+            float lit = 0.62 + 0.5 * max(0.0, dot(normal, normalize(vec3(-3.2, 4.4, 5.5))));
+            float edge = 1.0 - max(0.0, dot(normal, normalize(vEye)));
+            float rim = edge * edge * (1.0 - smoothstep(0.68, 0.9, edge)); // gone before the outline
+            float dust = dustAt(at) * (1.0 - smoothstep(0.6, 0.88, edge));
+            gl_FragColor = vec4(mix(light, vec3(1.0), 0.55) * lit, max(dust * 0.78, rim * 0.5) * amount);
+            #include <colorspace_fragment>
+          }`,
+      })
+    );
+    ball.add(air);
+
+    /* Its rings: flat bands of dust that take the planet's shadow and cast their own. */
+    const RINGS = [1.2, 1.55];
+    const dust = document.createElement("canvas");
+    dust.width = 1024;
+    dust.height = 1024;
+    const pen = dust.getContext("2d");
+    for (let r = RINGS[0] / RINGS[1]; r < 0.995; r += 0.004) {
+      const isGap = r > 0.905 && r < 0.925;
+      pen.globalAlpha = isGap ? 0 : 0.55 + random() * 0.45;
+      pen.strokeStyle = random() > 0.45 ? token("light") : token("mantle");
+      pen.lineWidth = 2.6;
+      pen.beginPath();
+      pen.arc(512, 512, r * 512, 0, Math.PI * 2);
+      pen.stroke();
+    }
+    const dustMap = new THREE.CanvasTexture(dust);
+    dustMap.colorSpace = THREE.SRGBColorSpace;
+    dustMap.anisotropy = 8;
+    const rings = new THREE.Mesh(
+      new THREE.RingGeometry(...RINGS, 192),
+      new THREE.MeshStandardMaterial({ map: dustMap, transparent: true, side: THREE.DoubleSide, roughness: 0.8, depthWrite: false })
+    );
+    rings.customDepthMaterial = new THREE.MeshDepthMaterial({ map: dustMap, alphaTest: 0.3, side: THREE.DoubleSide });
+    rings.rotation.x = -Math.PI / 2;
+    rings.castShadow = true;
+    rings.receiveShadow = true;
+    world.add(rings);
+
+    const shards = readShards().map(({ positions, indices }) => {
+      const point = (i) => new Vector3(positions[i * 3], positions[i * 3 + 1], positions[i * 3 + 2]).divideScalar(32000);
+      const center = new Vector3();
+      const total = positions.length / 3;
+      for (let i = 0; i < total; i += 1) center.addScaledVector(point(i), 1 / total);
+
+      const vertices = [];
+      const normals = [];
+      const homes = [];
+      for (let i = 0; i < indices.length; i += 3) {
+        const corners = [point(indices[i]), point(indices[i + 1]), point(indices[i + 2])];
+        const isSurface = corners.every((corner) => corner.length() > 0.985);
+        const flat = new Vector3().subVectors(corners[1], corners[0])
+          .cross(new Vector3().subVectors(corners[2], corners[0])).normalize();
+        corners.forEach((corner) => {
+          normals.push(...(isSurface ? corner.clone().normalize() : flat).toArray());
+          homes.push(...corner.toArray(), isSurface ? 1 : 0);
+          vertices.push(...corner.sub(center).toArray());
+        });
+      }
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute("position", new THREE.Float32BufferAttribute(vertices, 3));
+      geometry.setAttribute("normal", new THREE.Float32BufferAttribute(normals, 3));
+      geometry.setAttribute("home", new THREE.Float32BufferAttribute(homes, 4));
+
+      const way = center.clone().normalize();
+      const angle = way.angleTo(broken);
+      const near = Math.max(0, 1 - angle / 0.95); // 1 in the middle of the broken side
+      return {
+        geometry, center, way, near,
+        rest: near ? near * (0.1 + random() * 0.8) : 0,
+        tilt: near * (random() - 0.5) * 2.4,
+        reach: 1.5 + random() * 6,
+        spin: (random() - 0.5) * 14,
+        axis: new Vector3(random() - 0.5, random() - 0.5, random() - 0.5).normalize(),
+        lift: 0,
+      };
+    });
+
+    const vertexCount = shards.reduce((sum, shard) => sum + shard.geometry.attributes.position.count, 0);
+    const pieces = new THREE.BatchedMesh(shards.length, vertexCount, 0, planet);
+    pieces.castShadow = true;
+    pieces.receiveShadow = true;
+    pieces.frustumCulled = false;
+    pieces.perObjectFrustumCulled = false;
+    pieces.sortObjects = false;
+    shards.forEach((shard) => {
+      shard.id = pieces.addInstance(pieces.addGeometry(shard.geometry));
+      shard.geometry.dispose();
+    });
+    ball.add(pieces);
+
+    const matrix = new THREE.Matrix4();
+    const turn = new THREE.Quaternion();
+    const spot = new Vector3();
+    const size = new Vector3(0.985, 0.985, 0.985);
+    const moveShards = (apart, cursor) => shards.forEach((shard) => {
+      // Pieces under the cursor rise toward it, then settle back.
+      const pull = cursor ? Math.max(0, 1 - shard.way.angleTo(cursor) / 0.6) : 0;
+      shard.lift += (pull * pull * 0.34 - shard.lift) * 0.12;
+      const distance = shard.rest + shard.lift + shard.reach * apart;
+      spot.copy(shard.center).addScaledVector(shard.way, distance);
+      turn.setFromAxisAngle(shard.axis, shard.tilt + shard.lift * 0.8 + shard.spin * apart);
+      pieces.setMatrixAt(shard.id, matrix.compose(spot, turn, size));
+    });
+
+    /* The name, wrapped around the ball during the opening. */
+    let ring = null;
+    if (isOn()) {
+      const radius = 1.5;
+      const height = 0.5;
+      const canvas = document.createElement("canvas");
+      canvas.width = 4096;
+      const pixels = canvas.width / (2 * Math.PI * radius);
+      canvas.height = Math.round(height * pixels);
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = getComputedStyle(document.querySelector(".hero")).color;
+      ctx.font = `800 ${0.4 * pixels}px Archivo, sans-serif`;
+      ctx.fontStretch = "expanded";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      for (let i = 0; i < 3; i += 1) {
+        ctx.fillText(RING_TEXT, (canvas.width * (i + 0.5)) / 3, canvas.height * 0.53, canvas.width / 3.1);
+      }
+      const map = new THREE.CanvasTexture(canvas);
+      map.colorSpace = THREE.SRGBColorSpace;
+      map.anisotropy = 8;
+      ring = new THREE.Mesh(
+        new THREE.CylinderGeometry(radius, radius, height, 160, 1, true),
+        new THREE.MeshBasicMaterial({ map, transparent: true, side: THREE.DoubleSide, depthWrite: false, toneMapped: false })
+      );
+      ring.customDepthMaterial = new THREE.MeshDepthMaterial({ map, alphaTest: 0.4, side: THREE.DoubleSide });
+      ring.castShadow = true;
+      ring.rotation.y = 0.25 - Math.PI / 3;
+      world.add(ring);
+    }
+
+    /* ---------- Where the ball goes ---------- */
+    const stages = {};
+    document.querySelectorAll(".stage").forEach((stage) => {
+      stages[stage.dataset.stage] = { stage, box: stage.parentElement.querySelector(".ball"), isSeen: false };
+    });
+    const state = { burst: 0, squeeze: 1, home: isOn() ? 0 : 1, heroApart: 0, contactApart: 0, dip: 0 };
+    let current = stages.hero;
+    const home = { x: 0, y: 0, scale: 1 };
+    const middle = { x: 0, y: 0, scale: 1 };
+
+    const layout = () => {
+      const { stage, box } = current;
+      const width = stage.clientWidth;
+      const height = stage.clientHeight;
+      if (!width || !height) return;
+      renderer.setSize(width, height, false);
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+      const unit = pixelsHigh / height;
+      const to = (target, x, y, radius) => {
+        target.x = (x - width / 2) * unit;
+        target.y = (height / 2 - y) * unit;
+        target.scale = radius * unit;
+      };
+      const frame = stage.getBoundingClientRect();
+      const rest = box.getBoundingClientRect();
+      // The picture leaves room around the ball for loose pieces: its radius is 32% of the box.
+      to(home, rest.left - frame.left + rest.width / 2, rest.top - frame.top + rest.height / 2, rest.width * 0.32);
+      const screen = Math.min(height, window.innerHeight - frame.top - window.scrollY);
+      to(middle, width / 2, screen * 0.45, Math.min(width * 0.29, screen * 0.27));
+      const reach = 3.4 * Math.max(home.scale, middle.scale);
+      Object.assign(key.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: 0.1, far: 30 });
+      key.shadow.camera.updateProjectionMatrix();
+    };
+    const moveTo = (name) => {
+      if (current === stages[name] && renderer.domElement.isConnected) return;
+      current = stages[name];
+      current.stage.append(renderer.domElement);
+      layout();
+    };
+    moveTo("hero");
+    new ResizeObserver(layout).observe(document.body);
+
+    const watcher = new IntersectionObserver((entries) => entries.forEach((entry) => {
+      const name = entry.target.dataset.stage;
+      stages[name].isSeen = entry.isIntersecting;
+      if (entry.isIntersecting) moveTo(name);
+    }), { rootMargin: "10% 0px" });
+    Object.values(stages).forEach(({ stage }) => watcher.observe(stage));
+
+    /* ---------- Cursor: moves the camera, so near and far shift by different amounts ---------- */
+    const lean = { x: 0, y: 0 };
+    const leanX = gsap.quickTo(lean, "x", { duration: 0.9, ease: "power3.out" });
+    const leanY = gsap.quickTo(lean, "y", { duration: 0.9, ease: "power3.out" });
+    const pointer = new THREE.Vector2(9, 9);
+    if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+      window.addEventListener("pointermove", (event) => {
+        leanX(event.clientX / window.innerWidth - 0.5);
+        leanY(event.clientY / window.innerHeight - 0.5);
+        const frame = current.stage.getBoundingClientRect();
+        pointer.set(((event.clientX - frame.left) / frame.width) * 2 - 1, 1 - ((event.clientY - frame.top) / frame.height) * 2);
+      }, { passive: true });
+    }
+    const ray = new THREE.Raycaster();
+    const sphere = new THREE.Sphere();
+    const touch = new Vector3();
+    const findCursor = () => {
+      ray.setFromCamera(pointer, camera);
+      sphere.center.copy(place.position);
+      sphere.radius = place.scale.x * 1.05;
+      return ray.ray.intersectSphere(sphere, touch) ? ball.worldToLocal(touch).normalize() : null;
+    };
+
+    /* ---------- Scrolling: apart when leaving the hero, together again at the end ---------- */
+    if (ScrollTrigger) {
+      gsap.registerPlugin(ScrollTrigger);
+      gsap.to(state, {
+        heroApart: 0.42, dip: 1, ease: "power1.in",
+        scrollTrigger: { trigger: ".hero", start: "top top+=72", end: "bottom 15%", scrub: 0.5 },
+      });
+      gsap.fromTo(state, { contactApart: 0.6 }, {
+        contactApart: 0, ease: "power1.out", immediateRender: false,
+        scrollTrigger: { trigger: ".contact", start: "top 75%", end: "bottom bottom", scrub: 0.5 },
+      });
+    }
+
+    /* ---------- Frame loop, on GSAP's ticker ---------- */
+    let isPaused = false;
+    let clock = 0;
+    /* Aims well above 30 frames a second. When frames run slow, a weaker graphics card gets
+       fewer pixels, then a still shadow, and at last the still picture, rather than fewer frames. */
+    let slowFrames = 0;
+    const keepSmooth = (delta) => {
+      slowFrames = Math.max(0, slowFrames + (delta > 60 ? 3 : delta > 24 ? 1 : -1));
+      if (slowFrames < 10) return;
+      slowFrames = 0;
+      if (sharpness > 0.5) {
+        sharpness = Math.max(0.5, sharpness * 0.7);
+        renderer.setPixelRatio(sharpness);
+      } else if (renderer.shadowMap.autoUpdate) {
+        renderer.shadowMap.autoUpdate = false;
+      } else {
+        retire();
+      }
+    };
+    const mix = (from, to) => from + (to - from) * state.home;
+    const frame = (time, delta) => {
+      if (!current.isSeen && clock) return;
+      keepSmooth(delta);
+      const seconds = Math.min(delta, 100) / 1000;
+      if (!isPaused) clock += seconds;
+      const isHero = current === stages.hero;
+      const apart = state.burst + (isHero ? state.heroApart : state.contactApart);
+
+      place.position.set(mix(middle.x, home.x), mix(middle.y, home.y) - (isHero ? state.dip * 0.35 : 0), 0);
+      place.scale.setScalar(mix(middle.scale, home.scale) * state.squeeze);
+      world.rotation.set(0.3 + lean.y * 0.35, lean.x * 0.6 + apart * 1.1, -0.2);
+      ball.rotation.y = Math.sin(clock * 0.3) * 0.42; // sways, so the broken side stays in view
+      ball.rotation.x = Math.sin(clock * 0.23) * 0.1;
+      if (ring) ring.rotation.y -= isPaused ? 0 : 0.32 * seconds;
+      // The dust thins out as the planet comes apart, and is away during the opening.
+      rings.material.opacity = Math.max(0, state.home - apart * 2.2);
+      rings.visible = rings.material.opacity > 0.01 || !clock; // drawn once up front, so they never stutter in
+      rings.scale.setScalar(1 + apart * 0.8);
+      air.material.uniforms.amount.value = Math.max(0, 1 - apart * 5);
+      air.visible = apart < 0.2;
+      drift.value = clock * 0.035;
+      ridge.value = 0.15 * place.scale.x;
+      core.scale.setScalar(Math.max(0.001, 1 - apart * 1.6));
+      camera.position.set(lean.x * 1.3, -lean.y * 0.9, CAMERA);
+      camera.lookAt(0, 0, 0);
+      scene.updateMatrixWorld();
+      camera.updateMatrixWorld();
+      moveShards(apart, isOn() || apart < 0.3 ? findCursor() : null);
+      renderer.render(scene, camera);
+    };
+    frame(0, 0);
+    root.classList.add("has-3d");
+    gsap.ticker.add(frame);
+
+    /* Back to the still picture. */
+    const retire = () => {
+      gsap.ticker.remove(frame);
+      watcher.disconnect();
+      renderer.domElement.remove();
+      root.classList.remove("has-3d");
+      document.getElementById("motion-toggle").hidden = true;
+      reveal();
+    };
+    renderer.domElement.addEventListener("webglcontextlost", retire);
+
+    const toggle = document.getElementById("motion-toggle");
+    toggle.hidden = false;
+    toggle.addEventListener("click", () => {
+      isPaused = !isPaused;
+      toggle.textContent = isPaused ? "Play motion" : "Pause motion";
+    });
+
+    /* Leaving the opening without the burst (a section link): the ball is simply home. */
+    window.addEventListener("intro:reveal", () => { if (!hasBurst) finish(); }, { once: true });
+    const finish = () => {
+      state.home = 1;
+      if (ring) world.remove(ring);
+      ring = null;
+    };
+
+    /* ---------- The burst, then the rebuild ---------- */
+    let hasBurst = false;
+    burst = () => {
+      if (hasBurst) return;
+      hasBurst = true;
+      gsap.timeline()
+        .to(state, { squeeze: 0.9, duration: 0.24, ease: "power2.in" })
+        .to(state, { squeeze: 1, duration: 0.2 })
+        .to(state, { burst: 1, duration: 1.05, ease: "expo.out" }, 0.24)
+        .to(ring.scale, { x: 5, y: 2.4, z: 5, duration: 1.2, ease: "expo.out" }, 0.24)
+        .to(ring.material, { opacity: 0, duration: 0.55 }, 0.3)
+        .call(reveal, null, 0.75)
+        .to(state, { burst: 0, home: 1, duration: 1.7, ease: "power3.inOut" }, 0.95)
+        .call(finish);
+    };
+  };
+
+  /* ---------- Start ---------- */
+  if (!gsap || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return reveal();
+  const start = () => Promise.all([
+    import(`${THREE_BASE}/build/three.module.min.js`),
+    // Without the HDRI the ball still works, with plainer light.
+    Promise.all([import(`${THREE_BASE}/examples/jsm/loaders/EXRLoader.js`), import(HDRI_URL)])
+      .then(([{ EXRLoader }, { default: url }]) => new EXRLoader().loadAsync(url))
+      .catch(() => null),
+    loadScript("assets/models/shards.js"),
+    // Nor does it need the Mars maps.
+    import(`${THREE_BASE}/build/three.module.min.js`)
+      .then(({ TextureLoader }) => Promise.all(["marsmap1k.jpg", "marsbump1k.jpg"].map((file) => new TextureLoader().loadAsync(SKIN + file))))
+      .catch(() => null),
+    document.fonts.load("800 expanded 64px Archivo").catch(() => {}),
+  ]).then(([THREE, hdri, , skin]) => {
+    build(THREE, hdri, skin);
+    if (!isOn()) return;
+    covered.forEach((element) => { element.inert = true; });
+    root.classList.add("intro-ready");
+  }).catch(reveal);
+
+  if (isOn() || document.readyState === "complete") start();
+  else window.addEventListener("load", start);
+})();

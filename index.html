@@ -5,49 +5,63 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Patrick Kim — ML Researcher &amp; Student Developer</title>
   <meta name="description" content="Patrick Kim is a student ML researcher at Kean University and The Peddie School. Co-creator of AskWatt and Radiant. Comparing models to see what actually works.">
+  <meta name="author" content="Patrick Kim">
+  <meta name="robots" content="index, follow, max-image-preview:large">
   <link rel="canonical" href="https://realpkim-gif.github.io/">
-  <meta name="theme-color" content="#050509">
+  <meta name="theme-color" content="#4cc3ff">
 
+  <!-- Link previews (iMessage, Discord, LinkedIn, Slack, X). The picture is assets/images/og.png. -->
   <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Patrick Kim">
+  <meta property="og:locale" content="en_US">
   <meta property="og:url" content="https://realpkim-gif.github.io/">
   <meta property="og:title" content="Patrick Kim — ML Researcher &amp; Student Developer">
   <meta property="og:description" content="I build and compare ML models to see what actually works.">
   <meta property="og:image" content="https://realpkim-gif.github.io/assets/images/og.png">
+  <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Patrick Kim, ML researcher and student developer, above a violet planet">
+  <meta property="og:image:alt" content="Patrick Kim, ML researcher and student developer, around an orange ringed planet cracked open to its core, on sky blue">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Patrick Kim — ML Researcher &amp; Student Developer">
   <meta name="twitter:description" content="I build and compare ML models to see what actually works.">
   <meta name="twitter:image" content="https://realpkim-gif.github.io/assets/images/og.png">
+  <meta name="twitter:image:alt" content="Patrick Kim, ML researcher and student developer, around an orange ringed planet cracked open to its core, on sky blue">
 
   <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;family=Syncopate&amp;display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&amp;display=swap">
 
   <!-- Order matters: tokens, base, layout, components, then sections. -->
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/components.css">
-  <link rel="stylesheet" href="css/sections/intro.css">
   <link rel="stylesheet" href="css/sections/hero.css">
+  <link rel="stylesheet" href="css/sections/now.css">
   <link rel="stylesheet" href="css/sections/about.css">
   <link rel="stylesheet" href="css/sections/work.css">
   <link rel="stylesheet" href="css/sections/skills.css">
+  <link rel="stylesheet" href="css/sections/cards.css">
   <link rel="stylesheet" href="css/sections/contact.css">
 
   <!-- Page features first: they need no library, so a slow CDN cannot delay them. -->
   <!-- Decides on the opening before anything paints, so nothing flashes. Skipped for reduced
        motion, links to a section and Back. Always lets go by itself if loading stalls. -->
   <script type="importmap">
-  {"integrity": {
-    "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.min.js": "sha384-kpr3QEh3zBB1JNRR3Gw6ivsRaHFnU6x5SBj7N0Pu3WQQp2BBy+C6pUvpRFEmHj41",
-    "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.core.min.js": "sha384-/G9KyhRndq5peZHkugkg7ilFZtpCWJ+pcSqJV3w6O25tUsZpFYX6tZVuEXKSKZGh"
-  }}
+  {
+    "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.min.js" },
+    "integrity": {
+      "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.min.js": "sha384-kpr3QEh3zBB1JNRR3Gw6ivsRaHFnU6x5SBj7N0Pu3WQQp2BBy+C6pUvpRFEmHj41",
+      "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.core.min.js": "sha384-/G9KyhRndq5peZHkugkg7ilFZtpCWJ+pcSqJV3w6O25tUsZpFYX6tZVuEXKSKZGh",
+      "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/loaders/EXRLoader.js": "sha256-yEG1VTCJCowgqHJocBlcLsH7r/hXevLYS3tlH+r0rbA=",
+      "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/libs/fflate.module.js": "sha256-UffjirOyx7S7VfVJIsShrb0tY0QjZxtzM05Ss5w1Ac0=",
+      "https://cdn.jsdelivr.net/npm/@pmndrs/assets@1.7.0/hdri/studio.exr.js": "sha256-vbxFAnmMSTELRuV/J/+oUyp/CnwvZwg2ITK+Il8M/b0="
+    }
+  }
   </script>
   <script>
     if (matchMedia("(prefers-reduced-motion: no-preference)").matches) {
@@ -62,7 +76,6 @@
   <script defer src="js/navigation.js"></script>
   <script defer src="js/contact.js"></script>
   <script defer src="js/takes.js"></script>
-  <script defer src="js/background.js"></script>
 
   <!-- Motion libraries, then the files that use them. All optional. -->
   <script defer src="https://cdn.jsdelivr.net/npm/lenis@1.3.32/dist/lenis.min.js" integrity="sha384-RQrdVij4tV17GVCNldm7ZbzebBRU7iihAQXwoA4F85FcNnzI8ONL7CQz4U/GWj1D" crossorigin="anonymous"></script>
@@ -71,9 +84,11 @@
   <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/SplitText.min.js" integrity="sha384-e98MX/fxZrUXA/6T+aCptryLfHgR2FpEmWxDbbPloHT0Qg79dEXKdLJ/iwD2lzxs" crossorigin="anonymous"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/vanilla-tilt@1.8.1/dist/vanilla-tilt.min.js" integrity="sha384-0k1dj5tm+KUH/4vkNk/i90XsjDA8Ltmt+ybcrFoH4t0dgv/WZsPpVBnkhcroX8UL" crossorigin="anonymous"></script>
   <script defer src="js/scroll.js"></script>
-  <script defer src="js/intro.js"></script>
+  <script defer src="js/ball.js"></script>
   <script defer src="js/hero.js"></script>
   <script defer src="js/reveal.js"></script>
+  <script defer src="js/parallax.js"></script>
+  <script defer src="js/buttons.js"></script>
   <script defer src="js/tilt.js"></script>
   <script defer src="js/projects.js"></script>
 
@@ -105,12 +120,11 @@
 </svg>
 
 <a class="skip-link" href="#main">Skip to content</a>
-<div class="stars" id="stars" aria-hidden="true"></div>
 
-<header class="site-header">
+<header class="site-header on-brand">
   <nav class="nav wrap" aria-label="Main">
     <a class="logo" href="#top" aria-label="Patrick Kim, back to top">
-      <span class="logo-full">patrick<b>.</b>kim</span><span class="logo-short">PK</span>
+      <span class="logo-full">Patrick Kim</span><span class="logo-short">PK</span>
     </a>
     <ul class="nav-links" id="nav-links">
       <li><a href="#about">About</a></li>
@@ -127,55 +141,60 @@
   </nav>
 </header>
 
-<!-- Opening scene, drawn by js/intro.js -->
+<!-- Opening: a click target over the hero while the ball waits (js/ball.js) -->
 <div class="intro" id="intro">
   <button class="intro-enter" type="button">Click or press any key to enter</button>
 </div>
 
 <main id="main" tabindex="-1">
 
-  <!-- Hero -->
-  <section class="hero wrap" id="top" aria-label="Introduction">
-    <h1>Patrick Kim</h1>
-
-    <div class="hero-main">
-      <p class="hero-eyebrow">ML RESEARCHER · STUDENT DEVELOPER · PEDDIE ’29</p>
-      <p class="hero-headline">I build and compare ML models to see what <span>actually works</span>.</p>
-      <p class="hero-bio">I’m Patrick Kim, a student researcher at The Peddie School and Machine Learning Researcher at Kean University. I build and evaluate AI systems—from LLMs and NLP pipelines to deployed computer vision tools—and lead ML/AI initiatives in my community.</p>
-      <div class="hero-actions">
-        <a class="btn btn-primary" href="#contact">Get in touch<svg class="icon" aria-hidden="true"><use href="#icon-down"/></svg></a>
-        <a class="btn" href="#work">View my work<svg class="icon" aria-hidden="true"><use href="#icon-down"/></svg></a>
-      </div>
-      <div class="link-row hero-links">
-        <a class="link" href="https://github.com/realpkim-gif" target="_blank" rel="noopener noreferrer">GitHub<svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg><span class="visually-hidden"> (opens in new tab)</span></a>
-        <a class="link" href="https://www.linkedin.com/in/patrick-kim-10852a413" target="_blank" rel="noopener noreferrer">LinkedIn<svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg><span class="visually-hidden"> (opens in new tab)</span></a>
-        <a class="link" href="mailto:real.pkim@gmail.com">Email<svg class="icon" aria-hidden="true"><use href="#icon-mail"/></svg></a>
+  <!-- Hero. Layers from back to front: Patrick, the 3D ball, Kim, the text. -->
+  <section class="hero on-brand" id="top" aria-label="Introduction">
+    <div class="stage" data-stage="hero" aria-hidden="true"></div>
+    <div class="wrap hero-grid">
+      <h1><span class="name-first">Patrick</span> <span class="name-last">Kim</span></h1>
+      <div class="ball hero-ball"><img src="assets/images/ball.webp" width="1000" height="1000" alt="" fetchpriority="high"></div>
+      <div class="hero-main">
+        <p class="hero-eyebrow">ML Researcher · Student Developer · Peddie ’29</p>
+        <p class="hero-headline">I build and compare ML models to see what <span>actually works</span>.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#contact">Get in touch<svg class="icon" aria-hidden="true"><use href="#icon-down"/></svg></a>
+          <a class="btn" href="#work">View my work<svg class="icon" aria-hidden="true"><use href="#icon-down"/></svg></a>
+        </div>
+        <div class="link-row hero-links">
+          <a class="link" href="https://github.com/realpkim-gif" target="_blank" rel="noopener noreferrer">GitHub<svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg><span class="visually-hidden"> (opens in new tab)</span></a>
+          <a class="link" href="https://www.linkedin.com/in/patrick-kim-10852a413" target="_blank" rel="noopener noreferrer">LinkedIn<svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg><span class="visually-hidden"> (opens in new tab)</span></a>
+          <a class="link" href="mailto:real.pkim@gmail.com">Email<svg class="icon" aria-hidden="true"><use href="#icon-mail"/></svg></a>
+        </div>
       </div>
     </div>
+  </section>
 
-    <div class="hero-planet">
-      <img src="assets/images/planet.webp" srcset="assets/images/planet-small.webp 520w, assets/images/planet.webp 960w" sizes="(max-width: 760px) 62vw, (max-width: 1180px) 48vw, 38rem" width="960" height="960" alt="" fetchpriority="high">
+  <!-- Now: who I am, what is new, three results -->
+  <section class="section now" id="now" aria-labelledby="now-title">
+    <img class="drift now-drift" src="assets/images/shard-1.webp" width="420" height="420" alt="" loading="lazy" data-drift="-34">
+    <div class="wrap grid">
+      <p class="now-bio" data-read>I’m Patrick Kim, a student researcher at The Peddie School and Machine Learning Researcher at Kean University. I build and evaluate AI systems—from LLMs and NLP pipelines to deployed computer vision tools—and lead ML/AI initiatives in my community.</p>
+      <div class="now-recent" data-reveal>
+        <h2 id="now-title">Recently</h2>
+        <ul>
+          <li>Conducting research on Large Language Models (LLMs) and NLP under Dr. Daehan Kwak at Kean University, while digitizing historical archives as a Digital Specialist at the Hightstown East Windsor Historical Society.</li>
+          <li>Co-built Radiant, an AI veterinary X-ray fracture detection app currently used at Alief Animal Hospital, earning a Bronze Medal at the WAICY 2026 Global Finals (selected out of 140,000 applicants).</li>
+        </ul>
+      </div>
       <ul class="proof" aria-label="Highlights">
-        <li><a class="frame" href="#askwatt"><b>AskWatt</b> 98.8% safe deletion rate</a></li>
-        <li><a class="frame" href="#radiant"><b>Radiant</b> In use at Alief Animal Hospital</a></li>
-        <li><a class="frame" href="#honors"><b>WAICY 2026</b> Global Finals Bronze Medal</a></li>
-      </ul>
-    </div>
-
-    <div class="recently frame">
-      <h2>Recently</h2>
-      <ul>
-        <li>Conducting research on Large Language Models (LLMs) and NLP under Dr. Daehan Kwak at Kean University, while digitizing historical archives as a Digital Specialist at the Hightstown East Windsor Historical Society.</li>
-        <li>Co-built Radiant, an AI veterinary X-ray fracture detection app currently used at Alief Animal Hospital, earning a Bronze Medal at the WAICY 2026 Global Finals (selected out of 140,000 applicants).</li>
+        <li data-reveal><a href="#askwatt"><b>98.8%</b> <span>AskWatt’s safe deletion rate</span></a></li>
+        <li data-reveal><a href="#radiant"><b>In use</b> <span>Radiant, at Alief Animal Hospital</span></a></li>
+        <li data-reveal><a href="#honors"><b>Bronze</b> <span>WAICY 2026 Global Finals</span></a></li>
       </ul>
     </div>
   </section>
 
-  <!-- 01 About -->
+  <!-- About -->
   <section class="section" id="about" aria-labelledby="about-title">
+    <img class="drift about-drift" src="assets/images/shard-2.webp" width="420" height="420" alt="" loading="lazy" data-drift="-46">
     <div class="wrap">
       <div class="section-head">
-        <span class="section-num" aria-hidden="true">01</span>
         <h2 id="about-title">About</h2>
       </div>
 
@@ -263,20 +282,20 @@
     </div>
   </section>
 
-  <!-- 02 Selected work -->
+  <!-- Selected work -->
   <section class="section" id="work" aria-labelledby="work-title">
+    <img class="drift work-drift" src="assets/images/shard-3.webp" width="420" height="420" alt="" loading="lazy" data-drift="-30">
     <div class="wrap">
       <div class="section-head">
-        <span class="section-num" aria-hidden="true">02</span>
         <h2 id="work-title">Selected work</h2>
       </div>
 
       <p class="section-note" data-reveal>Nine projects. Select one to open it.</p>
       <div class="project-list">
-        <article class="project" id="askwatt" data-cat="nlp" data-reveal data-tilt-card>
+        <article class="project" id="askwatt" data-cat="nlp" data-reveal>
           <details class="project-details">
             <summary>
-              <span class="tag">nlp</span>
+              <span class="tag">NLP</span>
               <h3>AskWatt</h3>
               <span class="project-key">98.8% safe deletion rate</span>
               <span class="project-sign" aria-hidden="true"></span>
@@ -297,7 +316,7 @@
                 <a class="link" href="https://github.com/realpkim-gif/AskWatt/blob/main/extension/README.md" target="_blank" rel="noopener noreferrer">Install guide<svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg><span class="visually-hidden"> for AskWatt (opens in new tab)</span></a>
                 </div>
               </div>
-              <figure class="project-media">
+              <figure class="project-media" data-tilt-card>
                 <img src="assets/images/askwatt.webp" width="1100" height="721" loading="lazy" alt="AskWatt panel showing a pasted paragraph with two repeated sentences highlighted and a Delete all 2 button">
                 <figcaption>AskWatt’s panel on its built-in example.</figcaption>
               </figure>
@@ -305,7 +324,7 @@
           </details>
         </article>
 
-        <article class="project" id="radiant" data-cat="cv" data-reveal data-tilt-card>
+        <article class="project" id="radiant" data-cat="cv" data-reveal>
           <details class="project-details">
             <summary>
               <span class="tag">computer vision</span>
@@ -327,7 +346,7 @@
                 <a class="link" href="https://github.com/realpkim-gif/X-ray-ml" target="_blank" rel="noopener noreferrer">Repository<svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg><span class="visually-hidden"> for Radiant (opens in new tab)</span></a>
                 </div>
               </div>
-              <figure class="project-media">
+              <figure class="project-media" data-tilt-card>
                 <img src="assets/images/radiant.webp" width="1100" height="578" loading="lazy" alt="Radiant preview: a leg X-ray with a yellow box around a break, labelled possible fracture, 10 of 10 votes">
                 <figcaption>Radiant’s preview image.</figcaption>
               </figure>
@@ -335,10 +354,10 @@
           </details>
         </article>
 
-        <article class="project" id="sentiment" data-cat="nlp" data-reveal data-tilt-card>
+        <article class="project" id="sentiment" data-cat="nlp" data-reveal>
           <details class="project-details">
             <summary>
-              <span class="tag">nlp</span>
+              <span class="tag">NLP</span>
               <h3>Sentiment analysis comparisons</h3>
               <span class="project-key">82.75% best accuracy</span>
               <span class="project-sign" aria-hidden="true"></span>
@@ -356,7 +375,7 @@
                 <a class="link" href="https://github.com/realpkim-gif/Sentiment_Analysis_Comparisons" target="_blank" rel="noopener noreferrer">Repository<svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg><span class="visually-hidden"> for Sentiment analysis comparisons (opens in new tab)</span></a>
                 </div>
               </div>
-              <figure class="project-media">
+              <figure class="project-media" data-tilt-card>
                 <img src="assets/images/sentiment.webp" width="1100" height="721" loading="lazy" alt="Bar chart of accuracy for eight models: Flair 82.75, spaCy with logistic regression 68.21, AFINN 66.77, VADER 63.57, Stanza 60.36, TextBlob 58.95, NRC 52.13, SentiWordNet 51.12 percent">
                 <figcaption>Redrawn from the accuracy chart in the repository.</figcaption>
               </figure>
@@ -364,7 +383,7 @@
           </details>
         </article>
 
-        <article class="project" id="bone-fracture" data-cat="cv" data-reveal data-tilt-card>
+        <article class="project" id="bone-fracture" data-cat="cv" data-reveal>
           <details class="project-details">
             <summary>
               <span class="tag">computer vision</span>
@@ -385,7 +404,7 @@
                 <a class="link" href="https://github.com/realpkim-gif/BoneProject" target="_blank" rel="noopener noreferrer">Repository<svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg><span class="visually-hidden"> for Bone fracture detection (opens in new tab)</span></a>
                 </div>
               </div>
-              <figure class="project-media">
+              <figure class="project-media" data-tilt-card>
                 <img src="assets/images/bone.webp" width="1100" height="721" loading="lazy" alt="The same hand X-ray three times: the labelled fracture box, the custom CNN’s four predicted corners, and ResNet50’s four predicted corners">
                 <figcaption>Outputs from the project notebook.</figcaption>
               </figure>
@@ -393,10 +412,10 @@
           </details>
         </article>
 
-        <article class="project" id="translation" data-cat="nlp" data-reveal data-tilt-card>
+        <article class="project" id="translation" data-cat="nlp" data-reveal>
           <details class="project-details">
             <summary>
-              <span class="tag">nlp</span>
+              <span class="tag">NLP</span>
               <h3>Translation: a Transformer from scratch</h3>
               <span class="project-key">98.87% test accuracy</span>
               <span class="project-sign" aria-hidden="true"></span>
@@ -414,7 +433,7 @@
                 <a class="link" href="https://github.com/realpkim-gif/Translation" target="_blank" rel="noopener noreferrer">Repository<svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg><span class="visually-hidden"> for Translation: a Transformer from scratch (opens in new tab)</span></a>
                 </div>
               </div>
-              <figure class="project-media">
+              <figure class="project-media" data-tilt-card>
                 <img src="assets/images/translation.webp" width="1100" height="721" loading="lazy" alt="Line chart of training accuracy after the first epochs for three runs, which end at 10, 20 and 30 epochs between 98.7 and 98.9 percent">
                 <figcaption>Drawn from the saved training histories.</figcaption>
               </figure>
@@ -422,10 +441,10 @@
           </details>
         </article>
 
-        <article class="project" id="political-bias" data-cat="nlp" data-reveal data-tilt-card>
+        <article class="project" id="political-bias" data-cat="nlp" data-reveal>
           <details class="project-details">
             <summary>
-              <span class="tag">nlp</span>
+              <span class="tag">NLP</span>
               <h3>Political Bias Detector</h3>
               <span class="project-key">85.9% test accuracy</span>
               <span class="project-sign" aria-hidden="true"></span>
@@ -443,7 +462,7 @@
                 <a class="link" href="https://github.com/realpkim-gif/Political-Bias-Detector" target="_blank" rel="noopener noreferrer">Repository<svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg><span class="visually-hidden"> for Political Bias Detector (opens in new tab)</span></a>
                 </div>
               </div>
-              <figure class="project-media">
+              <figure class="project-media" data-tilt-card>
                 <img src="assets/images/political-bias.webp" width="1100" height="721" loading="lazy" alt="Bar chart of two LoRA setups: top 2 layers, 80.9 accuracy and 79.9 F1; all 24 layers, 85.9 accuracy and 85.1 F1">
                 <figcaption>Results recorded in the training scripts.</figcaption>
               </figure>
@@ -451,7 +470,7 @@
           </details>
         </article>
 
-        <article class="project" id="basketball" data-cat="data" data-reveal data-tilt-card>
+        <article class="project" id="basketball" data-cat="data" data-reveal>
           <details class="project-details">
             <summary>
               <span class="tag">data analysis</span>
@@ -472,7 +491,7 @@
                 <a class="link" href="https://github.com/realpkim-gif/BasketballSchoolDataProject" target="_blank" rel="noopener noreferrer">Repository<svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg><span class="visually-hidden"> for Basketball data analysis (opens in new tab)</span></a>
                 </div>
               </div>
-              <figure class="project-media">
+              <figure class="project-media" data-tilt-card>
                 <img src="assets/images/basketball.webp" width="1100" height="721" loading="lazy" alt="Curve of expected points by minutes per game, marked at 17.9 points for 32.1 minutes">
                 <figcaption>Drawn from the notebook’s fitted curve.</figcaption>
               </figure>
@@ -480,7 +499,7 @@
           </details>
         </article>
 
-        <article class="project" id="mnist" data-cat="cv" data-reveal data-tilt-card>
+        <article class="project" id="mnist" data-cat="cv" data-reveal>
           <details class="project-details">
             <summary>
               <span class="tag">computer vision</span>
@@ -501,7 +520,7 @@
                 <a class="link" href="https://github.com/realpkim-gif/MNIST_Detector" target="_blank" rel="noopener noreferrer">Repository<svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg><span class="visually-hidden"> for MNIST digit detector (opens in new tab)</span></a>
                 </div>
               </div>
-              <figure class="project-media">
+              <figure class="project-media" data-tilt-card>
                 <img src="assets/images/mnist.webp" width="1100" height="721" loading="lazy" alt="Diagram of the network: 28 by 28 input, 3 by 3 convolution with 32 filters, max pooling, a dense layer of 128, and 10 outputs">
                 <figcaption>The network’s layers, drawn from the code.</figcaption>
               </figure>
@@ -509,7 +528,7 @@
           </details>
         </article>
 
-        <article class="project" id="obby" data-cat="game" data-reveal data-tilt-card>
+        <article class="project" id="obby" data-cat="game" data-reveal>
           <details class="project-details">
             <summary>
               <span class="tag">game dev</span>
@@ -530,7 +549,7 @@
                 <a class="link" href="https://github.com/realpkim-gif/Obby" target="_blank" rel="noopener noreferrer">Repository<svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg><span class="visually-hidden"> for Obby (opens in new tab)</span></a>
                 </div>
               </div>
-              <figure class="project-media">
+              <figure class="project-media" data-tilt-card>
                 <img src="assets/images/obby.webp" width="1100" height="721" loading="lazy" alt="Map of the level in three strips: ground, floating platforms, the start on the left and the castle at the far end">
                 <figcaption>The level, drawn from the coordinates in the code.</figcaption>
               </figure>
@@ -541,11 +560,10 @@
     </div>
   </section>
 
-  <!-- 03 Skills & tools -->
-  <section class="section" id="skills" aria-labelledby="skills-title">
+  <!-- Skills & tools -->
+  <section class="section on-brand" id="skills" aria-labelledby="skills-title">
     <div class="wrap">
       <div class="section-head">
-        <span class="section-num" aria-hidden="true">03</span>
         <h2 id="skills-title">Skills &amp; tools</h2>
       </div>
       <dl data-reveal>
@@ -560,37 +578,32 @@
     </div>
   </section>
 
-  <!-- 04 My Personal Takes -->
-  <section class="section" id="thoughts" aria-labelledby="thoughts-title">
+  <!-- My Personal Takes -->
+  <section class="section on-tint" id="thoughts" aria-labelledby="thoughts-title">
     <div class="wrap">
       <div class="section-head">
-        <span class="section-num" aria-hidden="true">04</span>
         <h2 id="thoughts-title">My Personal Takes</h2>
       </div>
-      <div class="card-grid">
+      <div class="grid takes">
         <article class="card" data-reveal>
-          <span class="card-num" aria-hidden="true">01</span>
           <h3>Honest evaluation</h3>
           <p class="card-quote">A model is only as good as the comparison behind it. I care about fair baselines, clean train/test splits, and reporting what didn’t work — not just the best number.</p>
           <p class="card-more" id="take-1">That’s why my repos compare several approaches on the same data instead of showcasing a single model — the comparison is the result.</p>
           <button class="card-toggle" type="button" aria-controls="take-1" hidden></button>
         </article>
         <article class="card" data-reveal>
-          <span class="card-num" aria-hidden="true">02</span>
           <h3>Ethics in ML</h3>
           <p class="card-quote">Models inherit the biases of their data. Working with messy real-world text showed me how easily preprocessing choices quietly change what a model learns.</p>
           <p class="card-more" id="take-2">Even “neutral” cleanup steps — expanding abbreviations, stripping slang — are modeling decisions that shift what the model ends up believing.</p>
           <button class="card-toggle" type="button" aria-controls="take-2" hidden></button>
         </article>
         <article class="card" data-reveal>
-          <span class="card-num" aria-hidden="true">03</span>
           <h3>Technology and society</h3>
           <p class="card-quote">ML systems increasingly shape decisions people never see. I think the people building them should understand the consequences, not just the architecture.</p>
           <p class="card-more" id="take-3">It’s part of why I want to study ML formally — building these systems responsibly takes more than getting the code to run.</p>
           <button class="card-toggle" type="button" aria-controls="take-3" hidden></button>
         </article>
         <article class="card" data-reveal>
-          <span class="card-num" aria-hidden="true">04</span>
           <h3>Learning in the open</h3>
           <p class="card-quote">I keep my projects public, including the early ones. Watching my own repos improve over time matters more to me than only showing polished work.</p>
           <p class="card-more" id="take-4">Scroll my GitHub and you can trace the arc from pygame games to model comparisons — that progression is the point.</p>
@@ -600,41 +613,35 @@
     </div>
   </section>
 
-  <!-- 05 Outside of code -->
+  <!-- Outside of code -->
   <section class="section" id="hobbies" aria-labelledby="hobbies-title">
+    <img class="drift hobbies-drift" src="assets/images/shard-1.webp" width="420" height="420" alt="" loading="lazy" data-drift="-12">
     <div class="wrap">
       <div class="section-head">
-        <span class="section-num" aria-hidden="true">05</span>
         <h2 id="hobbies-title">Outside of code</h2>
       </div>
-      <div class="card-grid card-grid-compact">
+      <div class="grid hobbies">
         <article class="card" data-reveal>
-          <span class="card-num" aria-hidden="true">01</span>
           <h3>Cubing</h3>
           <p>Strictly casual, never competitive — but I can solve six-plus different types of twisty puzzles.</p>
         </article>
         <article class="card" data-reveal>
-          <span class="card-num" aria-hidden="true">02</span>
           <h3>Golf</h3>
           <p>A game that gives honest feedback on every swing and punishes overthinking. I keep coming back anyway.</p>
         </article>
         <article class="card" data-reveal>
-          <span class="card-num" aria-hidden="true">03</span>
           <h3>Math</h3>
           <p>Puzzles and problem-solving for their own sake — the habit that pulled me toward machine learning in the first place.</p>
         </article>
         <article class="card" data-reveal>
-          <span class="card-num" aria-hidden="true">04</span>
           <h3>Tutoring &amp; service</h3>
           <p>Mostly academic — tutoring students — and sometimes hands-on, like food bank shifts. Teaching is the throughline; I genuinely love explaining things.</p>
         </article>
         <article class="card" data-reveal>
-          <span class="card-num" aria-hidden="true">05</span>
           <h3>Lifting</h3>
           <p>Consistency practice: show up, add a little weight, repeat. Gradient descent for the body.</p>
         </article>
         <article class="card" data-reveal>
-          <span class="card-num" aria-hidden="true">06</span>
           <h3>Family</h3>
           <p>Spending time with family keeps everything else in perspective — the part of the week I protect most.</p>
         </article>
@@ -642,12 +649,12 @@
     </div>
   </section>
 
-  <!-- 06 Get in touch -->
-  <section class="section contact" id="contact" aria-labelledby="contact-title">
-    <img class="contact-planet" src="assets/images/planet.webp" width="960" height="960" loading="lazy" alt="">
+  <!-- Get in touch -->
+  <section class="section contact on-brand" id="contact" aria-labelledby="contact-title">
+    <div class="stage" data-stage="contact" aria-hidden="true"></div>
+    <div class="ball contact-ball"><img src="assets/images/ball.webp" width="1000" height="1000" loading="lazy" alt=""></div>
     <div class="wrap">
       <div class="section-head">
-        <span class="section-num" aria-hidden="true">06</span>
         <h2 id="contact-title">Get in touch</h2>
       </div>
       <p class="contact-title">Working on something interesting? Let’s talk.</p>
@@ -667,14 +674,14 @@
 
 </main>
 
-<footer class="site-footer">
+<footer class="site-footer on-brand">
   <div class="wrap footer-row">
     <p class="footer-note">© 2026 Patrick Kim. Built with plain HTML, CSS &amp; JavaScript.</p>
     <div class="footer-links">
       <a class="link" href="mailto:real.pkim@gmail.com">Email</a>
       <a class="link" href="https://www.linkedin.com/in/patrick-kim-10852a413" target="_blank" rel="noopener noreferrer">LinkedIn<svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg><span class="visually-hidden"> (opens in new tab)</span></a>
       <a class="link" href="https://github.com/realpkim-gif" target="_blank" rel="noopener noreferrer">GitHub<svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg><span class="visually-hidden"> (opens in new tab)</span></a>
-      <button class="link" id="stars-toggle" type="button" hidden>Pause background</button>
+      <button class="link" id="motion-toggle" type="button" hidden>Pause motion</button>
     </div>
   </div>
 </footer>

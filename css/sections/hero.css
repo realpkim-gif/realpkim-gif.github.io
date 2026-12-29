@@ -1,134 +1,103 @@
-/* Name across the top, planet crossing it, text columns on either side. */
-main { container-type: inline-size; }
-.hero {
-  position: relative;
+/* Hero and opening. Layers from back to front: Patrick, the 3D ball, Kim, the text. */
+.hero { position: relative; isolation: isolate; overflow: clip; }
+.hero-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(21rem, 33vw, 31rem) minmax(0, 1fr);
-  column-gap: var(--space-5);
-  align-items: stretch;
-  padding-block: clamp(1.5rem, 3vw, 2.75rem) clamp(2.5rem, 5vw, 4rem);
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  align-items: end;
+  min-height: calc(100svh - var(--nav-height));
+  padding-block: clamp(1.5rem, 4vw, 3.5rem) clamp(2.5rem, 5vw, 5rem);
 }
 
 .hero h1 {
-  grid-column: 1 / -1;
-  font-family: var(--font-display);
-  font-size: calc((min(100cqw, var(--page) + 2 * var(--gutter)) - 2 * var(--gutter)) / 6.93); /* fills the page width exactly, edge to edge */
-  font-kerning: none; /* Matches the split letters, so nothing shifts when they rejoin. */
-  font-weight: 400;
-  line-height: 1;
-  letter-spacing: -0.06em;
-  text-align: left;
-  text-transform: uppercase;
+  --size: calc((min(100vw, var(--page) + 2 * var(--gutter)) - 2 * var(--gutter)) / 4.01); /* Patrick spans the page */
+  grid-area: 1 / 1 / 2 / -1;
+  align-self: start;
+  font-size: var(--size);
+  font-stretch: 125%;
+  font-weight: 800;
+  letter-spacing: -0.055em;
+  line-height: 0.84;
   white-space: nowrap;
-  /* Room for the letters to move without the edge fade cutting them off. */
-  padding-block: 0.45em;
-  margin: -0.45em -0.2em -0.45em -0.12em; /* the P's own side space hangs outside the edge */
-  color: transparent;
-  --silver: linear-gradient(#f4f2fb 15%, #8f8aa8 85%);
-  background: var(--silver) content-box no-repeat;
-  background-clip: text;
-  -webkit-background-clip: text;
-  -webkit-mask-image: linear-gradient(90deg, rgb(0 0 0 / 0.5), #000 18% 82%, rgb(0 0 0 / 0.5));
-  mask-image: linear-gradient(90deg, rgb(0 0 0 / 0.5), #000 18% 82%, rgb(0 0 0 / 0.5));
 }
+/* --lean-x and --lean-y follow the cursor (js/hero.js), apart from the scroll's transform. */
+.hero h1 span {
+  display: block;
+  position: relative;
+  left: calc(var(--lean-x, 0) * 1px);
+  top: calc(var(--lean-y, 0) * 1px);
+  width: fit-content;
+}
+.name-first { z-index: 0; margin-left: -0.085em; }
+.name-last { z-index: 2; margin: 0.1em 0 0 auto; }
+
+.hero .stage { z-index: 1; }
+.hero-ball {
+  grid-area: 1 / 1 / 2 / -1;
+  place-self: center;
+  position: relative;
+  z-index: 1;
+  width: min(52vw, 50rem, 92svh);
+  margin-block: -10rem; /* never makes the hero taller */
+  translate: 17% 10%;
+}
+
+.hero-main { grid-area: 1 / 1 / 2 / 6; position: relative; z-index: 3; max-width: min(27rem, 37vw); }
+.hero-eyebrow { font-size: var(--text-sm); font-weight: 600; }
+.hero-eyebrow span { display: block; }
+.hero-headline {
+  margin-top: var(--space-4);
+  font-size: clamp(1.5rem, 1.1rem + 1.1vw, 2.125rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+.hero-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-5); }
+.hero-links { margin-top: var(--space-3); }
 
 /* Set by the head script, removed by js/hero.js. */
-.hero-wait .hero > * { opacity: 0; }
+.hero-wait .hero-grid > * { opacity: 0; }
 
-/* While js/hero.js animates the name, each letter carries the gradient itself. */
-.hero-char {
-  margin-right: -0.06em;
-  padding-right: 0.06em;
-  background: var(--silver);
-  background-clip: text;
-  -webkit-background-clip: text;
+/* ---------- Opening ---------- */
+.intro {
+  position: fixed;
+  inset: var(--nav-height) 0 0;
+  z-index: 5; /* under the navbar, so contact is one click away from the first second */
+  display: none;
+  cursor: pointer;
+  touch-action: none;
 }
-
-/* Otherwise the heading paints a second copy of the moving letters. */
-.hero h1:has(.hero-char) { background: none; }
-
-.hero-planet {
-  grid-area: 2 / 2;
-  position: relative;
-  align-self: start;
-  margin: clamp(-8rem, -8.4vw, -4rem) -2rem 0;
-}
-.hero-planet img { width: 100%; }
-
-/* ---------- Text ---------- */
-.hero-main { grid-area: 2 / 1; position: relative; z-index: 1; display: flex; flex-direction: column; justify-content: flex-end; }
-.hero-eyebrow {
-  margin-bottom: var(--space-4);
-  color: var(--violet);
-  font-size: 0.75rem;
+.intro-on .intro { display: block; }
+.intro-enter {
+  position: absolute;
+  inset: auto 0 clamp(1.5rem, 6vh, 3.5rem);
+  width: fit-content;
+  min-height: 3.5rem;
+  margin-inline: auto;
+  padding: var(--space-2) 1.75rem;
+  color: #fff;
   font-weight: 600;
-  letter-spacing: 0.04em;
+  background: var(--ink);
+  border-radius: 99rem;
 }
-.hero-headline {
-  font-size: var(--text-lg);
-  font-weight: 600;
-  line-height: 1.35;
-  letter-spacing: -0.015em;
-}
-.hero-headline span { color: var(--accent); }
-.hero-bio { max-width: var(--measure); margin-top: var(--space-4); color: var(--muted); }
-.hero-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-5); }
-@media (min-width: 761px) { .hero-actions .btn { padding-inline: 1.25rem; } }
-.hero-links { margin-top: var(--space-2); }
+html:not(.intro-ready) .intro-enter { visibility: hidden; }
 
-/* ---------- Project labels on the planet ---------- */
-.proof a {
-  --frame-bg: rgb(5 5 9 / 0.8);
-  display: block;
-  min-height: var(--target);
-  padding: var(--space-2) var(--space-3);
-  color: var(--muted);
-  font-size: var(--text-xs);
-  line-height: 1.4;
-  box-shadow: var(--shadow-violet);
-  transition: color var(--ease);
+/* Too short for the text to sit beside Kim: it moves below. */
+@media (max-width: 900px), (max-height: 600px) {
+  .hero-grid { row-gap: clamp(2rem, 6vw, 4rem); min-height: 0; }
+  .hero-main { grid-area: 2 / 1 / 3 / -1; max-width: 34rem; }
+  .hero-ball { margin-block: 0; width: min(62vw, 34rem); translate: -6% 26%; }
+  .hero h1 { padding-bottom: 0.5em; }
 }
-.proof b { display: block; color: var(--text); font-size: 0.9375rem; font-weight: 600; }
-.proof a:hover, .proof a:hover b { color: var(--accent); }
-@media (min-width: 761px) {
-  .proof li { position: absolute; }
-  .proof li:nth-child(1) { top: 31%; left: 6%; }
-  .proof li:nth-child(2) { top: 53%; right: 12%; }
-  .proof li:nth-child(3) { bottom: 11%; left: 18%; }
-}
-
-/* ---------- Recently ---------- */
-.recently { grid-area: 2 / 3; align-self: end; position: relative; z-index: 1; padding: var(--space-5); box-shadow: var(--shadow-soft); }
-.recently h2 { font-size: var(--text-md); font-weight: 600; }
-.recently li { margin-top: var(--space-4); color: var(--muted); font-size: 0.9375rem; }
-.recently li + li { padding-top: var(--space-4); border-top: 1px solid var(--line); }
-
-@media (max-width: 1180px) {
-  .hero { grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr); row-gap: var(--space-6); }
-  .hero-planet { margin-right: -1rem; align-self: start; }
-  .recently { grid-area: 3 / 1 / auto / -1; }
-}
-@media (min-width: 761px) and (max-width: 1180px) {
-  .recently ul { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-6); }
-  .recently li + li { padding-top: 0; border-top: 0; }
-}
-
 @media (max-width: 760px) {
-  .hero { grid-template-columns: minmax(0, 1fr); row-gap: 0; }
-  .hero-eyebrow { font-size: clamp(0.625rem, 2.95vw, 0.8125rem); letter-spacing: 0.03em; white-space: nowrap; }
-  .hero-actions .btn { padding-inline: 1.15rem; }
-  .hero-planet { display: contents; }
-  .hero-planet img { grid-area: 2 / 1; width: min(62vw, 18rem); margin: -1.9rem auto 0; }
-  .hero-main { grid-area: 3 / 1; }
-  .proof { grid-area: 4 / 1; display: grid; gap: var(--space-2); margin-top: var(--space-5); }
-  .recently { grid-area: 5 / 1; margin-top: var(--space-5); }
-}
-@media (max-width: 360px) {
-  .hero-actions .btn { width: 100%; }
+  .hero-grid { align-content: space-between; min-height: calc(100svh - var(--nav-height)); }
+  .hero h1 { padding-bottom: 1.5em; }
+  .hero-ball { width: min(100vw, 28rem); translate: -7% 4%; }
+  .hero-actions .btn { padding-inline: 1.2rem; font-size: 1rem; }
 }
 
 @media print {
-  .hero { display: block; }
-  .hero h1 { color: var(--text); background: none; mask-image: none; -webkit-mask-image: none; }
-  .hero-planet { display: none; }
+  .intro { display: none !important; }
+  .hero-grid { min-height: 0; }
+  .hero h1 { font-size: 3rem; }
 }

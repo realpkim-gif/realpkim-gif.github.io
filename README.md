@@ -9,40 +9,44 @@ Plain HTML, CSS and JavaScript. No framework, no build step, nothing to install.
 ## Project layout
 
 ```
-├── index.html            all page content
+├── index.html            all page content, meta tags and link-preview tags
 ├── 404.html              "page not found" (its paths start with / so it works at any address)
 ├── assets/
 │   ├── icons/            PK favicon and phone home-screen icon
-│   ├── images/           planet, project images, social sharing image (og.png)
-│   └── models/           shards.js, the pieces of the opening ball
+│   ├── images/           still planet, loose pieces, project images, link preview (og.png)
+│   └── models/           shards.js, the pieces of the 3D planet
 ├── css/
-│   ├── tokens.css        every color, type size and spacing step; print colors
-│   ├── base.css          reset, focus styles, static stars
-│   ├── layout.css        page width, navbar, section headings, footer
-│   ├── components.css    buttons, links, category labels, bracketed frame, cards
-│   └── sections/         intro, hero, about, work, skills, contact
+│   ├── tokens.css        every color (planet included), type size and spacing step
+│   ├── base.css          reset, focus styles
+│   ├── layout.css        page width, 12-column grid, navbar, section headings, footer
+│   ├── components.css    buttons, links, category labels, 3D stage, cards
+│   └── sections/         hero (and opening), now, about, work, skills, cards, contact
 └── js/
     ├── navigation.js     mobile menu, current section
     ├── contact.js        Copy email button
     ├── takes.js          READ MORE buttons
-    ├── background.js     moving stars: settings and pause button
-    ├── intro.js          opening: the 3D ball with the name around it, and the burst
     ├── scroll.js         smooth scrolling
-    ├── hero.js           hero entrance and scroll fade
+    ├── ball.js           the 3D planet: opening, hero, contact, and Pause motion
+    ├── hero.js           hero entrance, name layers that follow the cursor and scroll
     ├── reveal.js         fade-ups
-    ├── tilt.js           project tilt
-    └── projects.js       projects opening and closing
+    ├── parallax.js       loose pieces, sliding headings, bio that fills in
+    ├── buttons.js        buttons that lean toward the cursor
+    ├── tilt.js           project image tilt
+    └── projects.js       projects opening and closing, preview that follows the cursor
 ```
+
+Text lines up on the page edge, column 5 and column 9. Keep new sections on those three.
 
 ## Common edits
 
 | I want to... | Go to |
 |---|---|
 | change text, projects or links | `index.html` |
-| change a color or font size | `css/tokens.css` |
-| change the stars | `OPTIONS` in `js/background.js` (and the static stars in `css/base.css`) |
-| add a project | copy a whole `<article class="project">` in `index.html`, give it a new `id`, and set `data-cat` to `nlp`, `cv`, `data` or `game`. Keep the lead near 20 words and the text near 55 so all projects match. Images are 1100×721 |
-| change the words circling the ball | the `addBand` calls in `js/intro.js` |
+| change a color or font size | `css/tokens.css`. `--brand` is the main color, `--ball-…` are the planet's |
+| change the link preview | the `og:` and `twitter:` tags in `index.html`, and `assets/images/og.png` (1200×630) |
+| change where the planet sits | `.hero-ball` in `css/sections/hero.css`, `.contact-ball` in `css/sections/contact.css` |
+| add a project | copy a whole `<article class="project">` in `index.html`, give it a new `id`. Keep the lead near 20 words and the text near 55 so all projects match. Images are 1100×721 |
+| change the words circling the planet | `RING_TEXT` in `js/ball.js` |
 | turn the opening off | in the script at the top of `index.html`, set `hasIntro` to `false` |
 | add a résumé | save it as `assets/documents/patrick-kim-resume.pdf`, then add the line below to `.nav-links` in `index.html` |
 
@@ -56,29 +60,30 @@ Stylesheets load in order: tokens, base, layout, components, sections. Later fil
 
 Scripts all use `defer` and run in this order:
 
-1. `navigation`, `contact`, `takes`, `background`: need no library, so a slow CDN cannot delay them.
+1. `navigation`, `contact`, `takes`: need no library, so a slow CDN cannot delay them.
 2. Lenis, GSAP, ScrollTrigger, SplitText, Vanilla-Tilt, from jsDelivr.
-3. `scroll`, `intro`, `hero`, `reveal`, `tilt`, `projects`: each checks for its library and does nothing if it is missing.
+3. `scroll`, `ball`, `hero`, `reveal`, `parallax`, `buttons`, `tilt`, `projects`: each checks for its library and does nothing if it is missing.
 
-The opening plays on a normal visit. It is skipped for visitors who prefer reduced motion, for links to a section, and on Back. `intro.js` loads three.js and the ball's pieces only when it plays, and the page shows by itself if they fail to load.
+The opening plays on a normal visit. It is skipped for visitors who prefer reduced motion, for links to a section, and on Back.
 
-`background.js` fetches tsParticles itself after the page has loaded, and skips it for visitors who prefer reduced motion.
+`ball.js` loads three.js, the lighting and the Mars maps by itself. If the lighting or maps are missing it uses plainer ones. If anything else fails, or the visitor prefers reduced motion or has no graphics card, `assets/images/ball.webp` shows instead. It draws only while on screen. When frames run slow it lowers the resolution, then stops updating shadows, then switches to the still picture, to stay above 30 frames a second.
 
 | Library | Version | Used for |
 |---|---|---|
+| [three.js](https://threejs.org) | 0.188.0 | the planet |
+| [GSAP + ScrollTrigger + SplitText](https://gsap.com) | 3.15.1 | the burst, hero, parallax, buttons, previews, projects, fade-ups |
 | [Lenis](https://github.com/darkroomengineering/lenis) | 1.3.32 | smooth wheel scrolling |
-| [three.js](https://threejs.org) | 0.188.0 | the opening ball |
-| [GSAP + ScrollTrigger + SplitText](https://gsap.com) | 3.15.1 | the burst, hero entrance, projects opening, fade-ups |
-| [Vanilla-Tilt](https://github.com/micku7zu/vanilla-tilt.js) | 1.8.1 | project tilt, mouse only |
-| [tsParticles slim](https://particles.js.org) | 4.6.0 | background stars |
+| [Vanilla-Tilt](https://github.com/micku7zu/vanilla-tilt.js) | 1.8.1 | project image tilt, mouse only |
 
-Versions are pinned with sha384 integrity hashes. To upgrade one, change the version **and** its hash (jsDelivr shows it under "Copy HTML + SRI"), or the browser will block the file. The three.js hashes are in the `importmap` at the top of `index.html`, and its address is also in `js/intro.js`.
+Versions are pinned with integrity hashes. To upgrade one, change the version **and** its hash (jsDelivr shows it under "Copy HTML + SRI"), or the browser will block the file. The three.js hashes are in the `importmap` at the top of `index.html`, and its address is also in `js/ball.js`.
 
 All movement comes from these libraries. The page is complete without them, and without JavaScript.
 
 ## Credits
 
-The opening's shatter effect and the ball's pieces come from [Exploding 3D Objects with Three.js](https://tympanus.net/codrops/2019/03/26/exploding-3d-objects-with-three-js/) by Yuri Artiukh for Codrops, reshaped into a sphere. Codrops allows using it in websites, but not reselling or republishing it as is.
+- **Shatter effect and pieces:** [Exploding 3D Objects with Three.js](https://tympanus.net/codrops/2019/03/26/exploding-3d-objects-with-three-js/) by Yuri Artiukh for Codrops, reshaped into a sphere. Codrops allows using it in websites, but not reselling or republishing it as is.
+- **Planet surface:** Mars color and elevation maps by James Hastings-Trew, [Planet Pixel Emporium](https://planetpixelemporium.com/planets.html). Free to use in any project, but the files may not be redistributed, so `ball.js` links to them and they are not in this repository.
+- **Lighting:** a studio HDRI from [Poly Haven](https://polyhaven.com) (CC0), through [@pmndrs/assets](https://github.com/pmndrs/assets).
 
 ## Run it locally
 

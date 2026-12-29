@@ -11,12 +11,12 @@
     const waiting = gsap.utils.toArray("[data-reveal]")
       .filter((element) => element.getBoundingClientRect().top > window.innerHeight);
 
-    gsap.set(waiting, { opacity: 0, y: 20 });
+    gsap.set(waiting, { opacity: 0, y: 36 });
     ScrollTrigger.batch(waiting, {
       start: "top 90%",
       once: true,
       onEnter: (batch) => gsap.to(batch, {
-        opacity: 1, y: 0, duration: 0.5, ease: "power2.out", overwrite: true,
+        opacity: 1, y: 0, duration: 0.8, ease: "power3.out", overwrite: true,
         // Capped, so jumping down the page never queues a long sequence.
         stagger: { amount: Math.min(0.06 * (batch.length - 1), 0.3) },
         clearProps: "opacity,transform",

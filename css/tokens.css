@@ -1,39 +1,46 @@
-/* Design tokens: every color, type size and spacing step used on the site. */
+/* Design tokens: every color, type size and spacing step used on the site.
+   One dominant color, flat everywhere: no gradients, no black. */
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 
-  /* Color. Text colors are 4.5:1 or better on both backgrounds. */
-  --bg: #050509;
-  --surface: #0b0b13;
-  --text: #f1f0f7;
-  --muted: #adabbf;
-  --faint: #85839a;
-  --line: #22212f;
-  --control: #65637d;
-  --violet: #a08bff; /* labels and marks; blue is kept for actions */
-  --accent: #70a5ff;
-  --accent-hover: #93bbff;
-  --on-accent: #050509;
-  --nav-bg: rgb(5 5 9 / 0.86);
+  /* Color. One dominant color (--brand) floods the hero, skills and contact; the 3D ball
+     carries the only other one. Text colors are 4.5:1 or better where they are used. */
+  --brand: #4cc3ff;
+  --on-brand: #06264f;
+  --ink: #06264f;
+  --paper: #f8fcff;
+  --tint: #d9f1ff;
 
-  /* Project categories */
-  --cat-nlp: #b794f6;
-  --cat-cv: #4ecba0;
-  --cat-data: #f0a94b;
-  --cat-game: #f47bb0;
+  --bg: var(--paper);
+  --surface: #fff;
+  --text: var(--ink);
+  --muted: #3d5677;
+  --line: #bcdcf0;
+  --control: #56779c;
+  --accent: #0062ad; /* links and marks on light backgrounds */
+  --on-accent: #fff;
+  --fill: var(--ink); /* what a button fills with, from the cursor outward */
+  --on-fill: #fff;
 
-  /* Type */
-  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: "Syncopate", "Inter", system-ui, sans-serif;
-  --text-label: 0.75rem;
-  --text-xs: 0.8125rem;
-  --text-sm: 0.875rem;
-  --text-base: clamp(1rem, 0.97rem + 0.13vw, 1.0625rem);
-  --text-md: 1.125rem;
-  --text-lg: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
-  --text-xl: clamp(1.25rem, 1rem + 1.1vw, 1.875rem);
-  --text-2xl: clamp(2rem, 1.5rem + 2.2vw, 3.25rem);
-  --measure: 62ch;
+  /* The 3D planet (read by js/ball.js) */
+  --ball-shell: #ff7600; /* land: main, light, dark */
+  --ball-light: #ffd79a;
+  --ball-dark: #a63a00;
+  --ball-mantle: #ff9a2e; /* layers inside, from the crust down */
+  --ball-inside: #fff0d2;
+  --ball-core: #fff6dc;
+  --ball-scatter: #ff9a3d; /* light passing through the thin edges */
+  --ball-shadow: #0a5fa8;
+
+  /* Type: one family. Display text uses its widest, heaviest cut. */
+  --font: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --text-sm: 0.9375rem;
+  --text-base: clamp(1.0625rem, 1rem + 0.2vw, 1.1875rem);
+  --text-md: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+  --text-lg: clamp(1.5rem, 1.1rem + 1.6vw, 2.5rem);
+  --text-xl: clamp(1.625rem, 0.9rem + 3vw, 3.5rem);
+  --text-2xl: clamp(2.625rem, 1rem + 7vw, 7.5rem);
+  --measure: 58ch;
 
   /* Spacing */
   --space-1: 0.25rem;
@@ -41,47 +48,50 @@
   --space-3: 0.75rem;
   --space-4: 1rem;
   --space-5: 1.5rem;
-  --space-6: 2rem;
-  --space-7: 3rem;
-  --space-8: 4rem;
-  --section: clamp(4.5rem, 8vw, 7rem);
+  --space-6: 2.5rem;
+  --space-7: 4rem;
+  --space-8: 6rem;
+  --section: clamp(6rem, 13vw, 13rem);
 
   /* Sizing */
-  --page: 80rem; /* one width for every section, so all edges line up */
-  --label-col: 11rem; /* shared label column: projects, roles, skills */
-  --col-gap: 1.5rem;
-  --pad: clamp(1.25rem, 2.5vw, 1.75rem); /* shared inner padding of panels and cards */
-  --gutter: clamp(1rem, 4vw, 2rem);
-  --nav-height: 4rem;
+  --page: 88rem;
+  --gap: clamp(1rem, 2.2vw, 2rem);
+  --pad: clamp(1.5rem, 3.2vw, 3rem);
+  --gutter: clamp(1rem, 4.5vw, 4rem);
+  --nav-height: 4.5rem;
   --target: 2.75rem; /* 44px: smallest interactive target */
-  --radius: 0.25rem;
+  --radius: 1.25rem;
 
-  /* Colored shadows: violet under panels, blue under actions. */
-  --shadow-soft: 0 1.25rem 2.5rem -1.5rem rgb(108 63 255 / 0.34), 0 0.25rem 0.75rem -0.25rem rgb(32 8 92 / 0.55);
-  --shadow-violet: 0 1rem 2.25rem -0.75rem rgb(138 75 255 / 0.6), 0 0.25rem 0.75rem -0.25rem rgb(196 70 255 / 0.3);
-  --shadow-accent: 0 0.75rem 1.5rem -0.625rem rgb(82 128 255 / 0.65);
+  /* Colored shadows, never gray. */
+  --shadow: 0 2.5rem 4rem -2rem rgb(6 70 130 / 0.3), 0 0.5rem 1.25rem -0.5rem rgb(6 70 130 / 0.16);
 
-  --ease: 0.2s ease;
+  --ease: 0.25s ease;
 }
+
+/* Flooded sections swap the roles; everything inside follows. */
+.on-brand {
+  --bg: var(--brand);
+  --text: var(--on-brand);
+  --muted: var(--on-brand);
+  --line: color-mix(in srgb, var(--on-brand) 30%, var(--brand));
+  --control: var(--on-brand);
+  --accent: var(--on-brand);
+  --fill: #fff;
+  --on-fill: var(--ink);
+}
+.on-tint { --bg: var(--tint); --line: #a5d3ee; }
+
+.on-brand, .on-tint { background: var(--bg); color: var(--text); }
 
 /* Printed copies: dark ink on white paper. */
 @media print {
-  :root {
-    color-scheme: light;
+  :root, .on-brand, .on-tint {
     --bg: #fff;
     --surface: #fff;
     --text: #14171a;
     --muted: #434b5a;
-    --faint: #5b6475;
     --line: #cfd4dc;
-    --violet: #5a3fd0;
-    --accent: #2446c4;
-    --cat-nlp: #6a32c9;
-    --cat-cv: #0a7552;
-    --cat-data: #9a5304;
-    --cat-game: #b81d62;
-    --shadow-soft: none;
-    --shadow-violet: none;
-    --shadow-accent: none;
+    --accent: #1240cc;
+    --shadow: none;
   }
 }

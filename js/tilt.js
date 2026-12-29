@@ -1,4 +1,4 @@
-/* Subtle 3D tilt (Vanilla-Tilt) on project rows, for mouse users only. */
+/* Subtle 3D tilt (Vanilla-Tilt) on project figures, for mouse users only. */
 (() => {
   "use strict";
 
@@ -11,7 +11,7 @@
     card.addEventListener("pointerenter", () => {
       if (card.vanillaTilt || card.style.opacity) return;
       VanillaTilt.init(card, {
-        max: 3, speed: 600, perspective: 1600, glare: true, "max-glare": 0.08, gyroscope: false,
+        max: 5, speed: 700, perspective: 1400, glare: true, "max-glare": 0.15, gyroscope: false,
       });
     });
   });

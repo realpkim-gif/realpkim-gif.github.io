@@ -1,4 +1,4 @@
-/* Hero entrance and scroll effect (GSAP + SplitText + ScrollTrigger).
+/* Hero entrance, and the name's two layers moving with the cursor and the scroll (GSAP).
    The head of index.html adds .hero-wait so nothing flashes before the entrance.
    That class removes itself after a moment, so the hero shows even if GSAP never loads. */
 (() => {
@@ -6,25 +6,19 @@
 
   const root = document.documentElement;
   const show = () => root.classList.remove("hero-wait");
-  const { gsap, ScrollTrigger, SplitText } = window;
-  if (!gsap || !ScrollTrigger || !SplitText) return show();
-  gsap.registerPlugin(ScrollTrigger, SplitText);
+  const { gsap, ScrollTrigger } = window;
+  if (!gsap || !ScrollTrigger) return show();
+  gsap.registerPlugin(ScrollTrigger);
 
   const enter = () => {
     // Already visible (slow connection): leave it alone rather than hide it again.
     if (!root.classList.contains("hero-wait")) return;
     show();
-
-    const name = SplitText.create(".hero h1", { type: "chars", charsClass: "hero-char" });
-    gsap.timeline({ defaults: { ease: "power2.out" } })
-      .from(name.chars, {
-        opacity: 0, yPercent: 40, filter: "blur(6px)", duration: 0.7, stagger: 0.05,
-        onComplete: () => name.revert(),
-      })
-      // Only opacity is cleared: the scroll effect below shares this image's transform.
-      .from(".hero-planet img", { opacity: 0, scale: 0.85, duration: 1.1, clearProps: "opacity" }, 0.1)
-      .from(".hero-main > *, .recently", { opacity: 0, y: 20, duration: 0.5, stagger: 0.07, clearProps: "opacity,transform" }, 0.35)
-      .from(".proof li", { opacity: 0, y: 12, duration: 0.4, stagger: 0.1, clearProps: "opacity,transform" }, 0.8);
+    gsap.timeline({ defaults: { ease: "expo.out", duration: 1.3 } })
+      .from(".name-first", { opacity: 0, xPercent: -14 })
+      .from(".name-last", { opacity: 0, xPercent: 22 }, 0.12)
+      .from(".hero-ball img", { opacity: 0, duration: 0.8, clearProps: "opacity" }, 0.2)
+      .from(".hero-main > *", { opacity: 0, y: 28, duration: 0.8, stagger: 0.07, clearProps: "opacity,transform" }, 0.45);
   };
 
   gsap.matchMedia().add("(prefers-reduced-motion: no-preference)", () => {
@@ -32,12 +26,32 @@
     if (root.classList.contains("intro-on")) window.addEventListener("intro:reveal", enter, { once: true });
     else document.fonts.ready.then(enter);
 
-    // Scrolling away: the name blurs out and the planet turns.
+    // Scrolling away pulls the name apart. The h1 lines move here, the cursor uses other properties.
     gsap.timeline({
       defaults: { ease: "none" },
-      scrollTrigger: { trigger: ".hero", start: "top top+=64", end: "55% top", scrub: 0.4 },
+      scrollTrigger: { trigger: ".hero", start: "top top+=72", end: "bottom top", scrub: 0.4 },
     })
-      .to(".hero h1", { opacity: 0, scale: 0.92, y: 200, filter: "blur(10px)" }, 0)
-      .to(".hero-planet img", { rotation: 14, y: 40 }, 0);
+      .to(".name-first", { x: () => window.innerWidth * -0.16, y: () => window.innerHeight * 0.22 }, 0)
+      .to(".name-last", { x: () => window.innerWidth * 0.14, y: () => window.innerHeight * -0.06 }, 0)
+      .to(".hero-main", { y: () => window.innerHeight * -0.12 }, 0);
+  });
+
+  // Cursor depth: the back word moves with the far wall, the front word against it.
+  gsap.matchMedia().add("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)", () => {
+    const h1 = document.querySelector(".hero h1");
+    const layers = [[".name-first", 14], [".name-last", -34]].map(([name, depth]) => {
+      const element = h1.querySelector(name);
+      const set = (axis) => gsap.quickTo(element, `--${axis}`, { duration: 0.9, ease: "power3.out" });
+      return { depth, x: set("lean-x"), y: set("lean-y") };
+    });
+    window.addEventListener("pointermove", (event) => {
+      if (window.scrollY > window.innerHeight) return;
+      const x = event.clientX / window.innerWidth - 0.5;
+      const y = event.clientY / window.innerHeight - 0.5;
+      layers.forEach((layer) => {
+        layer.x(x * layer.depth);
+        layer.y(y * layer.depth * 0.6);
+      });
+    }, { passive: true });
   });
 })();
