@@ -1,5 +1,5 @@
-/* Name across the top, orb crossing it, text columns on either side. */
-main { container-type: inline-size; overflow-x: clip; }
+/* Name across the top, planet crossing it, text columns on either side. */
+main { container-type: inline-size; }
 .hero {
   position: relative;
   display: grid;
@@ -53,10 +53,7 @@ main { container-type: inline-size; overflow-x: clip; }
   align-self: start;
   margin: clamp(-8rem, -8.4vw, -4rem) -2rem 0;
 }
-/* The same orb twice: dark stone, then lit from inside. js/hero.js switches the light on.
-   Wider than its column because the picture includes room for the glow and loose stones. */
-.orb { display: grid; width: 112%; margin: -6%; }
-.orb img { grid-area: 1 / 1; width: 100%; height: auto; }
+.hero-planet img { width: 100%; }
 
 /* ---------- Text ---------- */
 .hero-main { grid-area: 2 / 1; position: relative; z-index: 1; display: flex; flex-direction: column; justify-content: flex-end; }
@@ -79,7 +76,7 @@ main { container-type: inline-size; overflow-x: clip; }
 @media (min-width: 761px) { .hero-actions .btn { padding-inline: 1.25rem; } }
 .hero-links { margin-top: var(--space-2); }
 
-/* ---------- Project labels on the orb ---------- */
+/* ---------- Project labels on the planet ---------- */
 .proof a {
   --frame-bg: rgb(5 5 9 / 0.8);
   display: block;
@@ -121,7 +118,7 @@ main { container-type: inline-size; overflow-x: clip; }
   .hero-eyebrow { font-size: clamp(0.625rem, 2.95vw, 0.8125rem); letter-spacing: 0.03em; white-space: nowrap; }
   .hero-actions .btn { padding-inline: 1.15rem; }
   .hero-planet { display: contents; }
-  .orb { grid-area: 2 / 1; width: min(80vw, 23rem); margin: -3.6rem auto -0.25rem; }
+  .hero-planet img { grid-area: 2 / 1; width: min(62vw, 18rem); margin: -1.9rem auto 0; }
   .hero-main { grid-area: 3 / 1; }
   .proof { grid-area: 4 / 1; display: grid; gap: var(--space-2); margin-top: var(--space-5); }
   .recently { grid-area: 5 / 1; margin-top: var(--space-5); }

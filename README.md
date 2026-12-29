@@ -13,7 +13,7 @@ Plain HTML, CSS and JavaScript. No framework, no build step, nothing to install.
 ├── 404.html              "page not found" (its paths start with / so it works at any address)
 ├── assets/
 │   ├── icons/            PK favicon and phone home-screen icon
-│   ├── images/           orb (dark and lit), project images, social sharing image (og.png)
+│   ├── images/           planet, project images, social sharing image (og.png)
 │   └── models/           shards.js, the pieces of the opening ball
 ├── css/
 │   ├── tokens.css        every color, type size and spacing step; print colors
@@ -28,7 +28,7 @@ Plain HTML, CSS and JavaScript. No framework, no build step, nothing to install.
     ├── background.js     moving stars: settings and pause button
     ├── intro.js          opening: the 3D ball with the name around it, and the burst
     ├── scroll.js         smooth scrolling
-    ├── hero.js           hero entrance, the orb lighting up, scroll fade
+    ├── hero.js           hero entrance and scroll fade
     ├── reveal.js         fade-ups
     ├── tilt.js           project tilt
     └── projects.js       projects opening and closing
@@ -78,7 +78,7 @@ All movement comes from these libraries. The page is complete without them, and 
 
 ## Credits
 
-The opening's shatter effect and the ball's pieces come from [Exploding 3D Objects with Three.js](https://tympanus.net/codrops/2019/03/26/exploding-3d-objects-with-three-js/) by Yuri Artiukh for Codrops, reshaped into a sphere. Codrops allows using it in websites, but not reselling or republishing it as is. The orb pictures are rendered from the same pieces.
+The opening's shatter effect and the ball's pieces come from [Exploding 3D Objects with Three.js](https://tympanus.net/codrops/2019/03/26/exploding-3d-objects-with-three-js/) by Yuri Artiukh for Codrops, reshaped into a sphere. Codrops allows using it in websites, but not reselling or republishing it as is.
 
 ## Run it locally
 
