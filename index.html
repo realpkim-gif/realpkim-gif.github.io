@@ -15,7 +15,7 @@
   <meta property="og:image" content="https://realpkim-gif.github.io/assets/images/og.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Patrick Kim, ML researcher and student developer, above a violet planet">
+  <meta property="og:image:alt" content="Patrick Kim, ML researcher and student developer, above a cracked stone orb glowing from inside">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Patrick Kim — ML Researcher &amp; Student Developer">
   <meta name="twitter:description" content="I build and compare ML models to see what actually works.">
@@ -33,6 +33,7 @@
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/sections/intro.css">
   <link rel="stylesheet" href="css/sections/hero.css">
   <link rel="stylesheet" href="css/sections/about.css">
   <link rel="stylesheet" href="css/sections/work.css">
@@ -40,6 +41,24 @@
   <link rel="stylesheet" href="css/sections/contact.css">
 
   <!-- Page features first: they need no library, so a slow CDN cannot delay them. -->
+  <!-- Decides on the opening before anything paints, so nothing flashes. Skipped for reduced
+       motion, links to a section and Back. Always lets go by itself if loading stalls. -->
+  <script type="importmap">
+  {"integrity": {
+    "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.min.js": "sha384-kpr3QEh3zBB1JNRR3Gw6ivsRaHFnU6x5SBj7N0Pu3WQQp2BBy+C6pUvpRFEmHj41",
+    "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.core.min.js": "sha384-/G9KyhRndq5peZHkugkg7ilFZtpCWJ+pcSqJV3w6O25tUsZpFYX6tZVuEXKSKZGh"
+  }}
+  </script>
+  <script>
+    if (matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+      const page = document.documentElement.classList;
+      const isBack = performance.getEntriesByType("navigation")[0]?.type === "back_forward";
+      const hasIntro = !location.hash && !isBack;
+      page.add("hero-wait");
+      if (hasIntro) page.add("intro-on");
+      setTimeout(() => page.contains("intro-ready") || page.remove("intro-on", "hero-wait"), hasIntro ? 6000 : 1500);
+    }
+  </script>
   <script defer src="js/navigation.js"></script>
   <script defer src="js/contact.js"></script>
   <script defer src="js/takes.js"></script>
@@ -49,10 +68,14 @@
   <script defer src="https://cdn.jsdelivr.net/npm/lenis@1.3.32/dist/lenis.min.js" integrity="sha384-RQrdVij4tV17GVCNldm7ZbzebBRU7iihAQXwoA4F85FcNnzI8ONL7CQz4U/GWj1D" crossorigin="anonymous"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js" integrity="sha384-3vCAhD+a3BOliP3QqjQINn6ZWiZxoqu0WFxX5ZQZgqekDZuSb1mJBrrLMmu94H8f" crossorigin="anonymous"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js" integrity="sha384-H2WL1iy/jKQQ7MTHU2hskZKNHTYWWD/KgKE1vCNnaWY8An2ESTh23KN/fTp8XS3j" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/SplitText.min.js" integrity="sha384-e98MX/fxZrUXA/6T+aCptryLfHgR2FpEmWxDbbPloHT0Qg79dEXKdLJ/iwD2lzxs" crossorigin="anonymous"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/vanilla-tilt@1.8.1/dist/vanilla-tilt.min.js" integrity="sha384-0k1dj5tm+KUH/4vkNk/i90XsjDA8Ltmt+ybcrFoH4t0dgv/WZsPpVBnkhcroX8UL" crossorigin="anonymous"></script>
   <script defer src="js/scroll.js"></script>
+  <script defer src="js/intro.js"></script>
+  <script defer src="js/hero.js"></script>
   <script defer src="js/reveal.js"></script>
   <script defer src="js/tilt.js"></script>
+  <script defer src="js/projects.js"></script>
 
   <script type="application/ld+json">
   {
@@ -85,7 +108,7 @@
 <div class="stars" id="stars" aria-hidden="true"></div>
 
 <header class="site-header">
-  <nav class="nav wrap wrap-wide" aria-label="Main">
+  <nav class="nav wrap" aria-label="Main">
     <a class="logo" href="#top" aria-label="Patrick Kim, back to top">
       <span class="logo-full">patrick<b>.</b>kim</span><span class="logo-short">PK</span>
     </a>
@@ -104,16 +127,21 @@
   </nav>
 </header>
 
+<!-- Opening scene, drawn by js/intro.js -->
+<div class="intro" id="intro">
+  <button class="intro-enter" type="button">Click or press any key to enter</button>
+</div>
+
 <main id="main" tabindex="-1">
 
   <!-- Hero -->
-  <section class="hero wrap wrap-wide" id="top" aria-label="Introduction">
+  <section class="hero wrap" id="top" aria-label="Introduction">
     <h1>Patrick Kim</h1>
 
     <div class="hero-main">
-      <p class="hero-eyebrow">ML RESEARCHER · STUDENT DEVELOPER · PEDDIE '29</p>
+      <p class="hero-eyebrow">ML RESEARCHER · STUDENT DEVELOPER · PEDDIE ’29</p>
       <p class="hero-headline">I build and compare ML models to see what <span>actually works</span>.</p>
-      <p class="hero-bio">I'm Patrick Kim, a student researcher at The Peddie School and Machine Learning Researcher at Kean University. I build and evaluate AI systems—from LLMs and NLP pipelines to deployed computer vision tools—and lead ML/AI initiatives in my community.</p>
+      <p class="hero-bio">I’m Patrick Kim, a student researcher at The Peddie School and Machine Learning Researcher at Kean University. I build and evaluate AI systems—from LLMs and NLP pipelines to deployed computer vision tools—and lead ML/AI initiatives in my community.</p>
       <div class="hero-actions">
         <a class="btn btn-primary" href="#contact">Get in touch<svg class="icon" aria-hidden="true"><use href="#icon-down"/></svg></a>
         <a class="btn" href="#work">View my work<svg class="icon" aria-hidden="true"><use href="#icon-down"/></svg></a>
@@ -126,7 +154,10 @@
     </div>
 
     <div class="hero-planet">
-      <img src="assets/images/planet.webp" srcset="assets/images/planet-small.webp 520w, assets/images/planet.webp 960w" sizes="(max-width: 760px) 62vw, (max-width: 1180px) 48vw, 38rem" width="960" height="960" alt="" fetchpriority="high">
+      <div class="orb">
+        <img src="assets/images/orb-dark.webp" srcset="assets/images/orb-dark-small.webp 520w, assets/images/orb-dark.webp 960w" sizes="(max-width: 760px) 78vw, (max-width: 1180px) 60vw, 47rem" width="960" height="960" alt="">
+        <img class="orb-light" src="assets/images/orb.webp" srcset="assets/images/orb-small.webp 520w, assets/images/orb.webp 960w" sizes="(max-width: 760px) 78vw, (max-width: 1180px) 60vw, 47rem" width="960" height="960" alt="" fetchpriority="high">
+      </div>
       <ul class="proof" aria-label="Highlights">
         <li><a class="frame" href="#askwatt"><b>AskWatt</b> 98.8% safe deletion rate</a></li>
         <li><a class="frame" href="#radiant"><b>Radiant</b> In use at Alief Animal Hospital</a></li>
@@ -153,7 +184,7 @@
 
       <div class="about-intro">
         <div class="about-text" data-reveal>
-          <p>I'm a student ML researcher. I like comparing approaches side by side — running several models against the same problem to see which assumptions actually hold up on real data.</p>
+          <p>I’m a student ML researcher. I like comparing approaches side by side — running several models against the same problem to see which assumptions actually hold up on real data.</p>
           <p>My projects span NLP, computer vision, and data analysis, usually built out in Jupyter notebooks as I learn a new technique well enough to compare it against the ones I already know.</p>
         </div>
         <div data-reveal>
@@ -243,122 +274,271 @@
         <h2 id="work-title">Selected work</h2>
       </div>
 
-      <article class="project project-featured frame" id="askwatt" data-reveal data-tilt-card>
-        <div>
-          <p class="project-label"><span class="project-flag">Featured</span><span class="tag" data-cat="nlp">nlp</span></p>
-          <h3>AskWatt</h3>
-          <p class="project-lead">People paste the same text into AI chats twice and ask for more effort than the question needs. AskWatt helps you use less of both.</p>
-          <p class="project-text">It's a free Chrome and Edge side panel that opens beside Claude, finds repeated sentences you can delete, and suggests the lowest effort level that should be enough. It runs on your own computer and combines rules, similarity, entailment, and a risk score. The same method is also a Python package and a Claude Code plugin.</p>
-          <p class="result"><strong>98.8% safe deletion rate</strong><span>573 of 580 suggested deletions on held-out test pairs were safe.</span></p>
-          <div class="project-meta">
-            <p>Python · JavaScript · Browser extension · Claude Code plugin</p>
-            <p>Made with Edward Tamas for the 2027 Presidential SI Challenge.</p>
-          </div>
-          <div class="link-row">
-            <a class="link" href="https://github.com/realpkim-gif/AskWatt" target="_blank" rel="noopener noreferrer">Repository<svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg><span class="visually-hidden"> for AskWatt (opens in new tab)</span></a>
-            <a class="link" href="https://github.com/realpkim-gif/AskWatt/blob/main/paper/AskWatt.pdf" target="_blank" rel="noopener noreferrer">Paper<svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg><span class="visually-hidden"> for AskWatt (opens in new tab)</span></a>
-            <a class="link" href="https://youtu.be/jqK3gqFHQbI" target="_blank" rel="noopener noreferrer">Video<svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg><span class="visually-hidden"> for AskWatt (opens in new tab)</span></a>
-            <a class="link" href="https://github.com/realpkim-gif/AskWatt/blob/main/extension/README.md" target="_blank" rel="noopener noreferrer">Install guide<svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg><span class="visually-hidden"> for AskWatt (opens in new tab)</span></a>
-          </div>
-        </div>
-        <figure class="project-media">
-          <img src="assets/images/askwatt.webp" width="1100" height="721" loading="lazy" alt="AskWatt panel showing a pasted paragraph with two repeated sentences highlighted and a Delete all 2 button">
-          <figcaption>AskWatt's panel on its built-in example.</figcaption>
-        </figure>
-      </article>
-
-      <article class="project project-featured frame" id="radiant" data-reveal data-tilt-card>
-        <div>
-          <p class="project-label"><span class="project-flag">Featured</span><span class="tag" data-cat="cv">computer vision · deployed</span></p>
-          <h3>Radiant</h3>
-          <p class="project-lead">A quick second look at limb X-rays for veterinarians, with the area it flagged marked on the image.</p>
-          <p class="project-text">It's an AI veterinary web app that flags possible limb fractures using a dual-model voting system: one model reads the full image, the other looks for the localized region. You get a confidence score and a box showing where it looked, and the models run in the browser. Alief Animal Hospital uses it as a second opinion.</p>
-          <p class="result"><strong>Dual-model ensemble · WAICY Bronze</strong><span>Bronze Medal, WAICY 2026 Global Finals.</span></p>
-          <div class="project-meta">
-            <p>PyTorch · ConvNeXt V2 · DINOv2 · ONNX Runtime Web</p>
-            <p>Co-built with Edward Tamas.</p>
-            <p>Not a diagnostic tool, and its predictions have not yet been formally reviewed by a veterinarian.</p>
-          </div>
-          <div class="link-row">
-            <a class="link" href="https://realpkim-gif.github.io/X-ray.web/Radiant.dc.html" target="_blank" rel="noopener noreferrer">Live app (Google sign-in)<svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg><span class="visually-hidden"> for Radiant (opens in new tab)</span></a>
-            <a class="link" href="https://github.com/realpkim-gif/X-ray-ml" target="_blank" rel="noopener noreferrer">Repository<svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg><span class="visually-hidden"> for Radiant (opens in new tab)</span></a>
-          </div>
-        </div>
-        <figure class="project-media">
-          <img src="assets/images/radiant.webp" width="1100" height="578" loading="lazy" alt="Radiant preview: a leg X-ray with a yellow box around a break, labelled possible fracture, 10 of 10 votes">
-          <figcaption>Radiant's preview image.</figcaption>
-        </figure>
-      </article>
-
+      <p class="section-note" data-reveal>Nine projects. Select one to open it.</p>
       <div class="project-list">
-        <article class="project project-row" data-reveal data-tilt-card>
-          <span class="tag" data-cat="nlp">nlp</span>
-          <div class="project-body">
-            <h3>Sentiment analysis comparisons</h3>
-            <p>Compares lexicon-based methods (VADER, AFINN, NRC, SentiWordNet) with library and model-based approaches (TextBlob, spaCy, Stanza, Flair) on the same messy text data. Built during my university data science internship — I handled preprocessing, model comparison, evaluation, and keeping the datasets fair between models.</p>
-            <a class="link" href="https://github.com/realpkim-gif/Sentiment_Analysis_Comparisons" target="_blank" rel="noopener noreferrer">Repository<svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg><span class="visually-hidden"> for Sentiment analysis comparisons (opens in new tab)</span></a>
-          </div>
-          <p class="metric">8 methods <span>compared</span></p>
+        <article class="project" id="askwatt" data-cat="nlp" data-reveal data-tilt-card>
+          <details class="project-details">
+            <summary>
+              <span class="tag">nlp</span>
+              <h3>AskWatt</h3>
+              <span class="project-key">98.8% safe deletion rate</span>
+              <span class="project-sign" aria-hidden="true"></span>
+            </summary>
+            <div class="project-panel">
+              <div class="project-body">
+                <p class="project-lead">People paste the same text into AI chats twice and ask for more effort than the question needs. AskWatt helps you use less of both.</p>
+                <p class="project-text">It’s a free Chrome and Edge side panel that opens beside Claude, finds repeated sentences you can delete, and suggests the lowest effort level that should be enough. It runs on your own computer and combines rules, similarity, entailment, and a risk score. The same method is also a Python package and a Claude Code plugin.</p>
+                <p class="result"><strong>98.8% safe deletion rate</strong><span>573 of 580 suggested deletions on held-out test pairs were safe.</span></p>
+                <div class="project-meta">
+                  <p>Python · JavaScript · Browser extension · Claude Code plugin</p>
+                  <p>Made with Edward Tamas for the 2027 Presidential SI Challenge.</p>
+                </div>
+                <div class="link-row">
+                <a class="link" href="https://github.com/realpkim-gif/AskWatt" target="_blank" rel="noopener noreferrer">Repository<svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg><span class="visually-hidden"> for AskWatt (opens in new tab)</span></a>
+                <a class="link" href="https://github.com/realpkim-gif/AskWatt/blob/main/paper/AskWatt.pdf" target="_blank" rel="noopener noreferrer">Paper<svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg><span class="visually-hidden"> for AskWatt (opens in new tab)</span></a>
+                <a class="link" href="https://youtu.be/jqK3gqFHQbI" target="_blank" rel="noopener noreferrer">Video<svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg><span class="visually-hidden"> for AskWatt (opens in new tab)</span></a>
+                <a class="link" href="https://github.com/realpkim-gif/AskWatt/blob/main/extension/README.md" target="_blank" rel="noopener noreferrer">Install guide<svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg><span class="visually-hidden"> for AskWatt (opens in new tab)</span></a>
+                </div>
+              </div>
+              <figure class="project-media">
+                <img src="assets/images/askwatt.webp" width="1100" height="721" loading="lazy" alt="AskWatt panel showing a pasted paragraph with two repeated sentences highlighted and a Delete all 2 button">
+                <figcaption>AskWatt’s panel on its built-in example.</figcaption>
+              </figure>
+            </div>
+          </details>
         </article>
 
-        <article class="project project-row" data-reveal data-tilt-card>
-          <span class="tag" data-cat="cv">computer vision</span>
-          <div class="project-body">
-            <h3>Bone fracture detection: CNN vs. ResNet50 vs. YOLO</h3>
-            <p>Compares a custom CNN coordinate regressor, ResNet50 transfer learning, and a YOLOv8-OBB detector for locating fractures in X-ray images. I organized the project and handled data preprocessing, training, and evaluation across all three models.</p>
-            <a class="link" href="https://github.com/realpkim-gif/BoneProject" target="_blank" rel="noopener noreferrer">Repository<svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg><span class="visually-hidden"> for Bone fracture detection (opens in new tab)</span></a>
-          </div>
-          <p class="metric">3 architectures <span>head-to-head</span></p>
+        <article class="project" id="radiant" data-cat="cv" data-reveal data-tilt-card>
+          <details class="project-details">
+            <summary>
+              <span class="tag">computer vision</span>
+              <h3>Radiant</h3>
+              <span class="project-key">WAICY 2026 Bronze Medal</span>
+              <span class="project-sign" aria-hidden="true"></span>
+            </summary>
+            <div class="project-panel">
+              <div class="project-body">
+                <p class="project-lead">A quick second look at limb X-rays for veterinarians, with the area it flagged marked on the image.</p>
+                <p class="project-text">It’s an AI veterinary web app that flags possible limb fractures using a dual-model voting system: one model reads the full image, the other looks for the localized region. You get a confidence score and a box showing where it looked, and the models run in the browser. Alief Animal Hospital uses it as a second opinion.</p>
+                <p class="result"><strong>WAICY 2026 Bronze Medal</strong><span>A dual-model ensemble, awarded at the WAICY 2026 Global Finals.</span></p>
+                <div class="project-meta">
+                  <p>PyTorch · ConvNeXt V2 · DINOv2 · ONNX Runtime Web</p>
+                  <p>Co-built with Edward Tamas. Not a diagnostic tool, and not yet formally reviewed by a veterinarian.</p>
+                </div>
+                <div class="link-row">
+                <a class="link" href="https://realpkim-gif.github.io/X-ray.web/Radiant.dc.html" target="_blank" rel="noopener noreferrer">Live app (Google sign-in)<svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg><span class="visually-hidden"> for Radiant (opens in new tab)</span></a>
+                <a class="link" href="https://github.com/realpkim-gif/X-ray-ml" target="_blank" rel="noopener noreferrer">Repository<svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg><span class="visually-hidden"> for Radiant (opens in new tab)</span></a>
+                </div>
+              </div>
+              <figure class="project-media">
+                <img src="assets/images/radiant.webp" width="1100" height="578" loading="lazy" alt="Radiant preview: a leg X-ray with a yellow box around a break, labelled possible fracture, 10 of 10 votes">
+                <figcaption>Radiant’s preview image.</figcaption>
+              </figure>
+            </div>
+          </details>
         </article>
 
-        <article class="project project-row" data-reveal data-tilt-card>
-          <span class="tag" data-cat="nlp">nlp</span>
-          <div class="project-body">
-            <h3>Translation: a Transformer from scratch</h3>
-            <p>An English-to-French Transformer built in TensorFlow/Keras with no pretrained models. I trained the same model three ways to see what the training setup really changes.</p>
-            <a class="link" href="https://github.com/realpkim-gif/Translation" target="_blank" rel="noopener noreferrer">Repository<svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg><span class="visually-hidden"> for Translation (opens in new tab)</span></a>
-          </div>
-          <p class="metric">98.87% test accuracy <span>on small_vocab</span></p>
+        <article class="project" id="sentiment" data-cat="nlp" data-reveal data-tilt-card>
+          <details class="project-details">
+            <summary>
+              <span class="tag">nlp</span>
+              <h3>Sentiment analysis comparisons</h3>
+              <span class="project-key">82.75% best accuracy</span>
+              <span class="project-sign" aria-hidden="true"></span>
+            </summary>
+            <div class="project-panel">
+              <div class="project-body">
+                <p class="project-lead">Eight sentiment models disagree about the same tweets. This project runs them side by side to see which ones hold up.</p>
+                <p class="project-text">It labels every tweet positive, negative, or neutral with four lexicon methods (VADER, AFINN, NRC, SentiWordNet) and four library or model-based ones (TextBlob, spaCy, Stanza, Flair). They share one preprocessing step, so the comparison stays fair. I handled preprocessing, model comparison, and evaluation during my university data science internship.</p>
+                <p class="result"><strong>82.75% best accuracy</strong><span>Flair led the eight models. The lowest, SentiWordNet, reached 51.12%.</span></p>
+                <div class="project-meta">
+                  <p>Python · pandas · scikit-learn · spaCy · Flair · Stanza</p>
+                  <p>Kean University internship under Dr. Daehan Kwak.</p>
+                </div>
+                <div class="link-row">
+                <a class="link" href="https://github.com/realpkim-gif/Sentiment_Analysis_Comparisons" target="_blank" rel="noopener noreferrer">Repository<svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg><span class="visually-hidden"> for Sentiment analysis comparisons (opens in new tab)</span></a>
+                </div>
+              </div>
+              <figure class="project-media">
+                <img src="assets/images/sentiment.webp" width="1100" height="721" loading="lazy" alt="Bar chart of accuracy for eight models: Flair 82.75, spaCy with logistic regression 68.21, AFINN 66.77, VADER 63.57, Stanza 60.36, TextBlob 58.95, NRC 52.13, SentiWordNet 51.12 percent">
+                <figcaption>Redrawn from the accuracy chart in the repository.</figcaption>
+              </figure>
+            </div>
+          </details>
         </article>
 
-        <article class="project project-row" data-reveal data-tilt-card>
-          <span class="tag" data-cat="nlp">nlp</span>
-          <div class="project-body">
-            <h3>Political Bias Detector</h3>
-            <p>Fine-tunes BERT to detect political bias in text, comparing three ways to train it: full fine-tuning, training only the head, and LoRA.</p>
-            <a class="link" href="https://github.com/realpkim-gif/Political-Bias-Detector" target="_blank" rel="noopener noreferrer">Repository<svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg><span class="visually-hidden"> for Political Bias Detector (opens in new tab)</span></a>
-          </div>
-          <p class="metric">3 strategies <span>compared</span></p>
+        <article class="project" id="bone-fracture" data-cat="cv" data-reveal data-tilt-card>
+          <details class="project-details">
+            <summary>
+              <span class="tag">computer vision</span>
+              <h3>Bone fracture detection</h3>
+              <span class="project-key">3 architectures compared</span>
+              <span class="project-sign" aria-hidden="true"></span>
+            </summary>
+            <div class="project-panel">
+              <div class="project-body">
+                <p class="project-lead">Can a small network built from scratch keep up with a pretrained one at finding fractures in X-rays?</p>
+                <p class="project-text">A custom CNN and a ResNet50 transfer-learning model predict the corners of the fracture box directly, while YOLOv8-OBB detects rotated boxes with a confidence score. All three learn from the same Kaggle set of more than 6,000 X-rays. I organized the project and handled data preprocessing, training, and evaluation across the three models.</p>
+                <p class="result"><strong>3 architectures compared</strong><span>The custom CNN learned 422,000 parameters from scratch; ResNet50 trained 526,000 of its 24 million.</span></p>
+                <div class="project-meta">
+                  <p>TensorFlow / Keras · ResNet50 · YOLOv8-OBB · NumPy</p>
+                  <p>A school project for learning, not a medical diagnostic system.</p>
+                </div>
+                <div class="link-row">
+                <a class="link" href="https://github.com/realpkim-gif/BoneProject" target="_blank" rel="noopener noreferrer">Repository<svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg><span class="visually-hidden"> for Bone fracture detection (opens in new tab)</span></a>
+                </div>
+              </div>
+              <figure class="project-media">
+                <img src="assets/images/bone.webp" width="1100" height="721" loading="lazy" alt="The same hand X-ray three times: the labelled fracture box, the custom CNN’s four predicted corners, and ResNet50’s four predicted corners">
+                <figcaption>Outputs from the project notebook.</figcaption>
+              </figure>
+            </div>
+          </details>
         </article>
 
-        <article class="project project-row" data-reveal data-tilt-card>
-          <span class="tag" data-cat="data">data analysis</span>
-          <div class="project-body">
-            <h3>School basketball data analysis</h3>
-            <p>Analyzes school basketball data with pandas and numpy, visualized with matplotlib. I cleaned the raw data, explored patterns, and focused on presenting the results clearly.</p>
-            <a class="link" href="https://github.com/realpkim-gif/BasketballSchoolDataProject" target="_blank" rel="noopener noreferrer">Repository<svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg><span class="visually-hidden"> for School basketball data analysis (opens in new tab)</span></a>
-          </div>
-          <p class="metric">pandas <span>+ numpy + matplotlib</span></p>
+        <article class="project" id="translation" data-cat="nlp" data-reveal data-tilt-card>
+          <details class="project-details">
+            <summary>
+              <span class="tag">nlp</span>
+              <h3>Translation: a Transformer from scratch</h3>
+              <span class="project-key">98.87% test accuracy</span>
+              <span class="project-sign" aria-hidden="true"></span>
+            </summary>
+            <div class="project-panel">
+              <div class="project-body">
+                <p class="project-lead">Does the way you train a model matter as much as the model? One Transformer, trained three different ways.</p>
+                <p class="project-text">Attention, masking, positional encoding, and the encoder-decoder stack are written by hand in TensorFlow/Keras, with no pretrained models. I trained the same English-to-French model with no validation split, with a 20-epoch cap, and with early stopping, then compared all three on test data to see what the training setup really changes.</p>
+                <p class="result"><strong>98.87% test accuracy</strong><span>On the small_vocab dataset, with early stopping at epoch 30. The other two runs reached 98.77% and 98.85%.</span></p>
+                <div class="project-meta">
+                  <p>Python · TensorFlow / Keras · NumPy · Jupyter</p>
+                  <p>Follows the design in “Attention Is All You Need” (2017).</p>
+                </div>
+                <div class="link-row">
+                <a class="link" href="https://github.com/realpkim-gif/Translation" target="_blank" rel="noopener noreferrer">Repository<svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg><span class="visually-hidden"> for Translation: a Transformer from scratch (opens in new tab)</span></a>
+                </div>
+              </div>
+              <figure class="project-media">
+                <img src="assets/images/translation.webp" width="1100" height="721" loading="lazy" alt="Line chart of training accuracy after the first epochs for three runs, which end at 10, 20 and 30 epochs between 98.7 and 98.9 percent">
+                <figcaption>Drawn from the saved training histories.</figcaption>
+              </figure>
+            </div>
+          </details>
         </article>
 
-        <article class="project project-row" data-reveal data-tilt-card>
-          <span class="tag" data-cat="cv">computer vision</span>
-          <div class="project-body">
-            <h3>MNIST digit detector</h3>
-            <p>Handwritten digit recognition on MNIST using OpenCV. Built to learn the full flow of a computer vision model on a simpler dataset first — I wrote the training and testing pipeline and learned how CNNs, preprocessing, and evaluation work in practice.</p>
-            <a class="link" href="https://github.com/realpkim-gif/MNIST_Detector" target="_blank" rel="noopener noreferrer">Repository<svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg><span class="visually-hidden"> for MNIST digit detector (opens in new tab)</span></a>
-          </div>
-          <p class="metric">OpenCV <span>+ MNIST</span></p>
+        <article class="project" id="political-bias" data-cat="nlp" data-reveal data-tilt-card>
+          <details class="project-details">
+            <summary>
+              <span class="tag">nlp</span>
+              <h3>Political Bias Detector</h3>
+              <span class="project-key">85.9% test accuracy</span>
+              <span class="project-sign" aria-hidden="true"></span>
+            </summary>
+            <div class="project-panel">
+              <div class="project-body">
+                <p class="project-lead">How much of BERT do you have to retrain before it can tell left, center, and right apart?</p>
+                <p class="project-text">It classifies news articles from the AllSides dataset and compares three ways to adapt BERT: fine-tuning every weight, training only a new classifier head, and LoRA, which adds small trainable layers to a frozen model. The repository covers two BERT sizes and two LoRA setups, with notes on what went wrong along the way.</p>
+                <p class="result"><strong>85.9% test accuracy</strong><span>LoRA across all 24 layers, the best of the models compared.</span></p>
+                <div class="project-meta">
+                  <p>Python · PyTorch · Hugging Face Transformers · PEFT</p>
+                  <p>Left, center, and right labels come from the AllSides dataset.</p>
+                </div>
+                <div class="link-row">
+                <a class="link" href="https://github.com/realpkim-gif/Political-Bias-Detector" target="_blank" rel="noopener noreferrer">Repository<svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg><span class="visually-hidden"> for Political Bias Detector (opens in new tab)</span></a>
+                </div>
+              </div>
+              <figure class="project-media">
+                <img src="assets/images/political-bias.webp" width="1100" height="721" loading="lazy" alt="Bar chart of two LoRA setups: top 2 layers, 80.9 accuracy and 79.9 F1; all 24 layers, 85.9 accuracy and 85.1 F1">
+                <figcaption>Results recorded in the training scripts.</figcaption>
+              </figure>
+            </div>
+          </details>
         </article>
 
-        <article class="project project-row" data-reveal data-tilt-card>
-          <span class="tag" data-cat="game">game dev</span>
-          <div class="project-body">
-            <h3>Obby</h3>
-            <p>A Mario-inspired obstacle course built with pygame — practice with Python, game logic, and finishing a complete interactive program.</p>
-            <a class="link" href="https://github.com/realpkim-gif/Obby" target="_blank" rel="noopener noreferrer">Repository<svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg><span class="visually-hidden"> for Obby (opens in new tab)</span></a>
-          </div>
-          <p class="metric">pygame</p>
+        <article class="project" id="basketball" data-cat="data" data-reveal data-tilt-card>
+          <details class="project-details">
+            <summary>
+              <span class="tag">data analysis</span>
+              <h3>Basketball data analysis</h3>
+              <span class="project-key">17.9 points at 32.1 minutes</span>
+              <span class="project-sign" aria-hidden="true"></span>
+            </summary>
+            <div class="project-panel">
+              <div class="project-body">
+                <p class="project-lead">If a player gets more minutes, how many more points should you expect? A school project answers it with NBA data.</p>
+                <p class="project-text">It loads player stats from the 2023–24 NBA season, plots minutes against points per game for every team, and fits a quadratic curve through the origin with least squares. Type in a player’s minutes and it predicts their scoring average. I explored the patterns in the data and focused on presenting the results clearly.</p>
+                <p class="result"><strong>17.9 points at 32.1 minutes</strong><span>The fitted curve’s prediction from the notebook’s example run.</span></p>
+                <div class="project-meta">
+                  <p>Python · pandas · NumPy · Matplotlib · Altair</p>
+                  <p>A school data project, built in a Jupyter notebook.</p>
+                </div>
+                <div class="link-row">
+                <a class="link" href="https://github.com/realpkim-gif/BasketballSchoolDataProject" target="_blank" rel="noopener noreferrer">Repository<svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg><span class="visually-hidden"> for Basketball data analysis (opens in new tab)</span></a>
+                </div>
+              </div>
+              <figure class="project-media">
+                <img src="assets/images/basketball.webp" width="1100" height="721" loading="lazy" alt="Curve of expected points by minutes per game, marked at 17.9 points for 32.1 minutes">
+                <figcaption>Drawn from the notebook’s fitted curve.</figcaption>
+              </figure>
+            </div>
+          </details>
+        </article>
+
+        <article class="project" id="mnist" data-cat="cv" data-reveal data-tilt-card>
+          <details class="project-details">
+            <summary>
+              <span class="tag">computer vision</span>
+              <h3>MNIST digit detector</h3>
+              <span class="project-key">Live webcam predictions</span>
+              <span class="project-sign" aria-hidden="true"></span>
+            </summary>
+            <div class="project-panel">
+              <div class="project-body">
+                <p class="project-lead">Hold a handwritten number up to your webcam and a small neural network tells you which digit it sees.</p>
+                <p class="project-text">A CNN trained on the MNIST dataset recognizes the digits 0 to 9. The camera script crops a box from the live video, cleans it up with OpenCV thresholding, shrinks it to 28 by 28 pixels, and shows the prediction on screen. I built it to learn the full flow of a computer vision model on a simpler dataset first.</p>
+                <p class="result"><strong>Live webcam predictions</strong><span>It names a digit only above 80% confidence, and shows a question mark otherwise.</span></p>
+                <div class="project-meta">
+                  <p>Python · TensorFlow / Keras · OpenCV · NumPy</p>
+                  <p>An early machine learning project.</p>
+                </div>
+                <div class="link-row">
+                <a class="link" href="https://github.com/realpkim-gif/MNIST_Detector" target="_blank" rel="noopener noreferrer">Repository<svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg><span class="visually-hidden"> for MNIST digit detector (opens in new tab)</span></a>
+                </div>
+              </div>
+              <figure class="project-media">
+                <img src="assets/images/mnist.webp" width="1100" height="721" loading="lazy" alt="Diagram of the network: 28 by 28 input, 3 by 3 convolution with 32 filters, max pooling, a dense layer of 128, and 10 outputs">
+                <figcaption>The network’s layers, drawn from the code.</figcaption>
+              </figure>
+            </div>
+          </details>
+        </article>
+
+        <article class="project" id="obby" data-cat="game" data-reveal data-tilt-card>
+          <details class="project-details">
+            <summary>
+              <span class="tag">game dev</span>
+              <h3>Obby</h3>
+              <span class="project-key">A full level to a castle</span>
+              <span class="project-sign" aria-hidden="true"></span>
+            </summary>
+            <div class="project-panel">
+              <div class="project-body">
+                <p class="project-lead">A side-scrolling obstacle course inspired by Mario, with jumps, enemies, a timer, and a castle at the end.</p>
+                <p class="project-text">You run, jump, and shoot fireballs across the platforms while a camera follows the player. Falling into a pit or touching an enemy ends the run, and reaching the castle turns your time and kills into a score. I built it to practice Python and game logic, and to finish a complete interactive program from start to end.</p>
+                <p class="result"><strong>A full level to a castle</strong><span>With a high-score table that saves your five best runs.</span></p>
+                <div class="project-meta">
+                  <p>Python · pygame · pandas</p>
+                  <p>Move with A and D, jump with W, shoot with Space.</p>
+                </div>
+                <div class="link-row">
+                <a class="link" href="https://github.com/realpkim-gif/Obby" target="_blank" rel="noopener noreferrer">Repository<svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg><span class="visually-hidden"> for Obby (opens in new tab)</span></a>
+                </div>
+              </div>
+              <figure class="project-media">
+                <img src="assets/images/obby.webp" width="1100" height="721" loading="lazy" alt="Map of the level in three strips: ground, floating platforms, the start on the left and the castle at the far end">
+                <figcaption>The level, drawn from the coordinates in the code.</figcaption>
+              </figure>
+            </div>
+          </details>
         </article>
       </div>
     </div>
@@ -394,28 +574,28 @@
         <article class="card" data-reveal>
           <span class="card-num" aria-hidden="true">01</span>
           <h3>Honest evaluation</h3>
-          <p>A model is only as good as the comparison behind it. I care about fair baselines, clean train/test splits, and reporting what didn't work — not just the best number.</p>
-          <p class="card-more" id="take-1">That's why my repos compare several approaches on the same data instead of showcasing a single model — the comparison is the result.</p>
+          <p class="card-quote">A model is only as good as the comparison behind it. I care about fair baselines, clean train/test splits, and reporting what didn’t work — not just the best number.</p>
+          <p class="card-more" id="take-1">That’s why my repos compare several approaches on the same data instead of showcasing a single model — the comparison is the result.</p>
           <button class="card-toggle" type="button" aria-controls="take-1" hidden></button>
         </article>
         <article class="card" data-reveal>
           <span class="card-num" aria-hidden="true">02</span>
           <h3>Ethics in ML</h3>
-          <p>Models inherit the biases of their data. Working with messy real-world text showed me how easily preprocessing choices quietly change what a model learns.</p>
-          <p class="card-more" id="take-2">Even "neutral" cleanup steps — expanding abbreviations, stripping slang — are modeling decisions that shift what the model ends up believing.</p>
+          <p class="card-quote">Models inherit the biases of their data. Working with messy real-world text showed me how easily preprocessing choices quietly change what a model learns.</p>
+          <p class="card-more" id="take-2">Even “neutral” cleanup steps — expanding abbreviations, stripping slang — are modeling decisions that shift what the model ends up believing.</p>
           <button class="card-toggle" type="button" aria-controls="take-2" hidden></button>
         </article>
         <article class="card" data-reveal>
           <span class="card-num" aria-hidden="true">03</span>
           <h3>Technology and society</h3>
-          <p>ML systems increasingly shape decisions people never see. I think the people building them should understand the consequences, not just the architecture.</p>
-          <p class="card-more" id="take-3">It's part of why I want to study ML formally — building these systems responsibly takes more than getting the code to run.</p>
+          <p class="card-quote">ML systems increasingly shape decisions people never see. I think the people building them should understand the consequences, not just the architecture.</p>
+          <p class="card-more" id="take-3">It’s part of why I want to study ML formally — building these systems responsibly takes more than getting the code to run.</p>
           <button class="card-toggle" type="button" aria-controls="take-3" hidden></button>
         </article>
         <article class="card" data-reveal>
           <span class="card-num" aria-hidden="true">04</span>
           <h3>Learning in the open</h3>
-          <p>I keep my projects public, including the early ones. Watching my own repos improve over time matters more to me than only showing polished work.</p>
+          <p class="card-quote">I keep my projects public, including the early ones. Watching my own repos improve over time matters more to me than only showing polished work.</p>
           <p class="card-more" id="take-4">Scroll my GitHub and you can trace the arc from pygame games to model comparisons — that progression is the point.</p>
           <button class="card-toggle" type="button" aria-controls="take-4" hidden></button>
         </article>
@@ -467,13 +647,13 @@
 
   <!-- 06 Get in touch -->
   <section class="section contact" id="contact" aria-labelledby="contact-title">
-    <img class="contact-planet" src="assets/images/planet.webp" width="960" height="960" loading="lazy" alt="">
+    <img class="contact-planet" src="assets/images/orb.webp" width="960" height="960" loading="lazy" alt="">
     <div class="wrap">
       <div class="section-head">
         <span class="section-num" aria-hidden="true">06</span>
         <h2 id="contact-title">Get in touch</h2>
       </div>
-      <p class="contact-title">Working on something interesting? Let's talk.</p>
+      <p class="contact-title">Working on something interesting? Let’s talk.</p>
       <p class="contact-text">I welcome research collaborations, engineering discussions, opportunities, and feedback on my work. Email is the fastest way to reach me.</p>
       <a class="contact-email" id="email-address" href="mailto:real.pkim@gmail.com">real.pkim<wbr>@gmail<wbr>.com</a>
       <div class="contact-actions">

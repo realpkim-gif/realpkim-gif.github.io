@@ -1,0 +1,31 @@
+/* Opening scene (js/intro.js). Shown only while <html> has .intro-on. */
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 5; /* Under the navbar, so contact is one click away from the first second. */
+  display: none;
+  background: var(--bg);
+  cursor: pointer;
+  touch-action: none;
+}
+.intro-on .intro, .intro.is-bursting { display: block; }
+.intro.is-bursting { pointer-events: none; }
+.intro canvas { display: block; width: 100%; height: 100%; }
+
+.intro-enter {
+  position: absolute;
+  inset: auto 0 clamp(1.5rem, 6vh, 3.5rem);
+  width: fit-content;
+  min-height: var(--target);
+  margin-inline: auto;
+  padding: var(--space-2) var(--space-5);
+  color: var(--text);
+  font-size: var(--text-sm);
+  background: rgb(5 5 9 / 0.7);
+  border: 1px solid var(--control);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-violet);
+}
+html:not(.intro-ready) .intro-enter, .is-bursting .intro-enter { visibility: hidden; }
+
+@media print { .intro { display: none !important; } }

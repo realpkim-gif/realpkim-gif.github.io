@@ -1,29 +1,51 @@
-/* Name across the top, planet crossing it, text columns on either side. */
+/* Name across the top, orb crossing it, text columns on either side. */
+main { container-type: inline-size; overflow-x: clip; }
 .hero {
+  position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(21rem, 35vw, 33rem) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) clamp(21rem, 33vw, 31rem) minmax(0, 1fr);
   column-gap: var(--space-5);
-  align-items: end;
+  align-items: stretch;
   padding-block: clamp(1.5rem, 3vw, 2.75rem) clamp(2.5rem, 5vw, 4rem);
 }
 
 .hero h1 {
   grid-column: 1 / -1;
   font-family: var(--font-display);
-  font-size: min(12.9vw, 11.9rem);
+  font-size: calc((min(100cqw, var(--page) + 2 * var(--gutter)) - 2 * var(--gutter)) / 6.93); /* fills the page width exactly, edge to edge */
+  font-kerning: none; /* Matches the split letters, so nothing shifts when they rejoin. */
   font-weight: 400;
   line-height: 1;
   letter-spacing: -0.06em;
-  text-align: center;
+  text-align: left;
   text-transform: uppercase;
   white-space: nowrap;
+  /* Room for the letters to move without the edge fade cutting them off. */
+  padding-block: 0.45em;
+  margin: -0.45em -0.2em -0.45em -0.12em; /* the P's own side space hangs outside the edge */
   color: transparent;
-  background: linear-gradient(#f4f2fb 15%, #8f8aa8 85%);
+  --silver: linear-gradient(#f4f2fb 15%, #8f8aa8 85%);
+  background: var(--silver) content-box no-repeat;
   background-clip: text;
   -webkit-background-clip: text;
   -webkit-mask-image: linear-gradient(90deg, rgb(0 0 0 / 0.5), #000 18% 82%, rgb(0 0 0 / 0.5));
   mask-image: linear-gradient(90deg, rgb(0 0 0 / 0.5), #000 18% 82%, rgb(0 0 0 / 0.5));
 }
+
+/* Set by the head script, removed by js/hero.js. */
+.hero-wait .hero > * { opacity: 0; }
+
+/* While js/hero.js animates the name, each letter carries the gradient itself. */
+.hero-char {
+  margin-right: -0.06em;
+  padding-right: 0.06em;
+  background: var(--silver);
+  background-clip: text;
+  -webkit-background-clip: text;
+}
+
+/* Otherwise the heading paints a second copy of the moving letters. */
+.hero h1:has(.hero-char) { background: none; }
 
 .hero-planet {
   grid-area: 2 / 2;
@@ -31,16 +53,19 @@
   align-self: start;
   margin: clamp(-8rem, -8.4vw, -4rem) -2rem 0;
 }
-.hero-planet img { width: 100%; }
+/* The same orb twice: dark stone, then lit from inside. js/hero.js switches the light on.
+   Wider than its column because the picture includes room for the glow and loose stones. */
+.orb { display: grid; width: 112%; margin: -6%; }
+.orb img { grid-area: 1 / 1; width: 100%; height: auto; }
 
 /* ---------- Text ---------- */
-.hero-main { grid-area: 2 / 1; position: relative; z-index: 1; }
+.hero-main { grid-area: 2 / 1; position: relative; z-index: 1; display: flex; flex-direction: column; justify-content: flex-end; }
 .hero-eyebrow {
   margin-bottom: var(--space-4);
   color: var(--violet);
-  font-size: var(--text-xs);
+  font-size: 0.75rem;
   font-weight: 600;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.04em;
 }
 .hero-headline {
   font-size: var(--text-lg);
@@ -51,9 +76,10 @@
 .hero-headline span { color: var(--accent); }
 .hero-bio { max-width: var(--measure); margin-top: var(--space-4); color: var(--muted); }
 .hero-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-5); }
+@media (min-width: 761px) { .hero-actions .btn { padding-inline: 1.25rem; } }
 .hero-links { margin-top: var(--space-2); }
 
-/* ---------- Project labels on the planet ---------- */
+/* ---------- Project labels on the orb ---------- */
 .proof a {
   --frame-bg: rgb(5 5 9 / 0.8);
   display: block;
@@ -62,6 +88,7 @@
   color: var(--muted);
   font-size: var(--text-xs);
   line-height: 1.4;
+  box-shadow: var(--shadow-violet);
   transition: color var(--ease);
 }
 .proof b { display: block; color: var(--text); font-size: 0.9375rem; font-weight: 600; }
@@ -74,7 +101,7 @@
 }
 
 /* ---------- Recently ---------- */
-.recently { grid-area: 2 / 3; position: relative; z-index: 1; padding: var(--space-5); }
+.recently { grid-area: 2 / 3; align-self: end; position: relative; z-index: 1; padding: var(--space-5); box-shadow: var(--shadow-soft); }
 .recently h2 { font-size: var(--text-md); font-weight: 600; }
 .recently li { margin-top: var(--space-4); color: var(--muted); font-size: 0.9375rem; }
 .recently li + li { padding-top: var(--space-4); border-top: 1px solid var(--line); }
@@ -94,7 +121,7 @@
   .hero-eyebrow { font-size: clamp(0.625rem, 2.95vw, 0.8125rem); letter-spacing: 0.03em; white-space: nowrap; }
   .hero-actions .btn { padding-inline: 1.15rem; }
   .hero-planet { display: contents; }
-  .hero-planet img { grid-area: 2 / 1; width: min(62vw, 18rem); margin: -1.9rem auto 0; }
+  .orb { grid-area: 2 / 1; width: min(80vw, 23rem); margin: -3.6rem auto -0.25rem; }
   .hero-main { grid-area: 3 / 1; }
   .proof { grid-area: 4 / 1; display: grid; gap: var(--space-2); margin-top: var(--space-5); }
   .recently { grid-area: 5 / 1; margin-top: var(--space-5); }

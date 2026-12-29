@@ -3,9 +3,9 @@
 .contact-planet {
   position: absolute;
   top: 50%;
-  right: max(-8rem, calc(50% - 46rem));
-  width: clamp(24rem, 42vw, 38rem);
-  transform: translateY(-50%);
+  right: max(var(--gutter), calc(50% - var(--page) / 2));
+  width: clamp(27rem, 47vw, 42rem);
+  transform: translate(13.5%, -50%); /* lines the stone's edge up with the page; its glow runs past */
 }
 
 .contact-title {

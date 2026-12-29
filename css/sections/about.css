@@ -36,8 +36,8 @@
 }
 .role {
   display: grid;
-  grid-template-columns: 9.5rem minmax(0, 1fr);
-  gap: var(--space-1) var(--space-5);
+  grid-template-columns: var(--label-col) minmax(0, 1fr);
+  gap: var(--space-1) var(--col-gap);
   padding-block: var(--space-5);
   border-bottom: 1px solid var(--line);
 }

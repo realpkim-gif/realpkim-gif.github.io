@@ -1,7 +1,7 @@
 .skill {
   display: grid;
-  grid-template-columns: 13rem minmax(0, 1fr);
-  gap: var(--space-1) var(--space-5);
+  grid-template-columns: var(--label-col) minmax(0, 1fr);
+  gap: var(--space-1) var(--col-gap);
   padding-block: var(--space-4);
   border-top: 1px solid var(--line);
 }

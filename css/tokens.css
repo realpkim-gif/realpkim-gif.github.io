@@ -47,12 +47,19 @@
   --section: clamp(4.5rem, 8vw, 7rem);
 
   /* Sizing */
-  --page: 72rem;
-  --page-wide: 84rem;
+  --page: 80rem; /* one width for every section, so all edges line up */
+  --label-col: 11rem; /* shared label column: projects, roles, skills */
+  --col-gap: 1.5rem;
+  --pad: clamp(1.25rem, 2.5vw, 1.75rem); /* shared inner padding of panels and cards */
   --gutter: clamp(1rem, 4vw, 2rem);
   --nav-height: 4rem;
   --target: 2.75rem; /* 44px: smallest interactive target */
   --radius: 0.25rem;
+
+  /* Colored shadows: violet under panels, blue under actions. */
+  --shadow-soft: 0 1.25rem 2.5rem -1.5rem rgb(108 63 255 / 0.34), 0 0.25rem 0.75rem -0.25rem rgb(32 8 92 / 0.55);
+  --shadow-violet: 0 1rem 2.25rem -0.75rem rgb(138 75 255 / 0.6), 0 0.25rem 0.75rem -0.25rem rgb(196 70 255 / 0.3);
+  --shadow-accent: 0 0.75rem 1.5rem -0.625rem rgb(82 128 255 / 0.65);
 
   --ease: 0.2s ease;
 }
@@ -73,5 +80,8 @@
     --cat-cv: #0a7552;
     --cat-data: #9a5304;
     --cat-game: #b81d62;
+    --shadow-soft: none;
+    --shadow-violet: none;
+    --shadow-accent: none;
   }
 }

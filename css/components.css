@@ -20,6 +20,7 @@
   background: var(--accent);
   border-color: var(--accent);
   color: var(--on-accent);
+  box-shadow: var(--shadow-accent);
 }
 .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
 .btn-compact {
@@ -80,17 +81,29 @@
 /* ---------- Cards (Takes, Outside of code) ---------- */
 .card-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 25rem), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 28rem), 1fr));
   gap: var(--space-4);
 }
-.card-grid-compact { grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); }
+.card-grid-compact { grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); }
 .card {
-  padding: clamp(1.25rem, 2.5vw, 1.75rem);
+  padding: var(--pad);
   background: var(--surface);
   border: 1px solid var(--line);
+  box-shadow: var(--shadow-soft);
 }
 .card h3 { margin-block: var(--space-2) var(--space-3); font-size: var(--text-md); font-weight: 600; }
 .card p { max-width: var(--measure); color: var(--muted); }
+
+/* Quotation marks hang in the margin, so the words keep the text edge. */
+.card-quote { position: relative; quotes: "“" "”"; }
+.card-quote::before {
+  content: open-quote;
+  position: absolute;
+  right: 100%;
+  margin-right: 0.12em;
+  color: var(--violet);
+}
+.card-quote::after { content: close-quote; color: var(--violet); }
 .card-num { color: var(--violet); font-family: var(--font-display); font-size: var(--text-label); }
 .card-more { margin-top: var(--space-3); }
 .card-toggle {

@@ -6,7 +6,11 @@
   if (!Lenis || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
   const useTicker = Boolean(gsap);
-  const lenis = new Lenis({ lerp: 0.14, anchors: true, stopInertiaOnNavigate: true, autoRaf: !useTicker });
+  const lenis = new Lenis({
+    lerp: 0.14, anchors: true, stopInertiaOnNavigate: true, autoRaf: !useTicker,
+    // The page stays put while the opening is on screen.
+    virtualScroll: () => !document.documentElement.classList.contains("intro-on"),
+  });
 
   // One requestAnimationFrame loop: GSAP's ticker drives Lenis when GSAP is present.
   if (useTicker) {

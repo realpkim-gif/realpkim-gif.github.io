@@ -19,7 +19,7 @@
     interactivity: { events: { onHover: { enable: false }, onClick: { enable: false } } },
     particles: {
       number: { value: isSmall ? 25 : 60 },
-      color: { value: ["#f1f0f7", "#a08bff", "#70a5ff"] },
+      paint: { color: { value: ["#f1f0f7", "#a08bff", "#70a5ff"] } },
       opacity: { value: { min: 0.15, max: 0.55 } },
       size: { value: { min: 0.5, max: 1.4 } },
       links: { enable: true, distance: 150, color: "#a08bff", opacity: 0.1, width: 1 },
