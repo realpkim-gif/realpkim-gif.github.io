@@ -83,17 +83,13 @@
 }
 html:not(.intro-ready) .intro-enter, .intro-open .intro-enter { visibility: hidden; }
 
-/* ---------- A screen of its own (js/gate.js) ---------- */
-/* The hero covers the page and does not scroll. Links slide it up and the page into view.
-   Without JavaScript none of this applies and the hero is simply the top of the page. */
-.at-hero { overflow: hidden; background: var(--brand); }
-/* Only a screen too small for the hero can scroll it, so no text is ever out of reach. */
-.has-gate .hero { position: fixed; inset: var(--nav-height) auto auto 0; z-index: 0; width: 100vw; height: calc(100dvh - var(--nav-height)); overflow: hidden auto; }
-.has-gate .hero-grid { min-height: 100%; overflow-y: clip; }
-.has-gate .page { position: relative; z-index: 1; }
-.at-hero .hero { z-index: 2; }
+/* The start screen is locked: only a click, tap or key opens it. */
+.intro-on { overflow: hidden; background: var(--brand); }
+.page { position: relative; z-index: 1; } /* over the pieces still crossing the screen */
+
+/* ---------- Back to start ---------- */
 .back-button { display: none; }
-.has-gate:not(.at-hero, .gate-moving) .back-button {
+.has-js:not(.intro-on) .back-button {
   position: fixed;
   right: var(--gutter);
   bottom: var(--space-5);
@@ -108,7 +104,18 @@ html:not(.intro-ready) .intro-enter, .intro-open .intro-enter { visibility: hidd
   --fill: var(--accent);
   --on-fill: #fff;
 }
-.has-gate .site-footer { padding-bottom: 6rem; } /* clear of the button */
+.has-js .site-footer { padding-bottom: 6rem; } /* clear of the button */
+
+/* Strips that sweep across and cover the page, and the canvas with the rocks above them. */
+.sweep { position: fixed; inset: 0; z-index: 30; overflow: clip; touch-action: none; }
+.sweep svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke-width: 190; }
+.sweep path { stroke-dasharray: 1 2; stroke-dashoffset: 1; }
+.sweep .stage { position: absolute; inset: 0 auto auto 0; width: 100vw; height: 100lvh; }
+.strip-orange { stroke: var(--ball-shell); }
+.strip-light { stroke: var(--ball-light); }
+.strip-ink { stroke: var(--ink); }
+.strip-red { stroke: var(--ball-ray); }
+.strip-sky { stroke: var(--brand); stroke-width: 460; }
 
 /* Too short for the text to sit beside Kim: it moves below. */
 @media (max-width: 900px), (max-height: 600px) {
@@ -118,19 +125,19 @@ html:not(.intro-ready) .intro-enter, .intro-open .intro-enter { visibility: hidd
   .hero h1 { padding-bottom: 0.5em; }
 }
 @media (max-width: 760px) {
-  .has-gate .back-button { width: 3rem; padding: 0; }
+  .has-js .back-button.btn { width: 3rem; padding: 0; }
   .back-button span { position: absolute; clip-path: inset(50%); }
   .hero-grid { align-content: space-between; min-height: calc(100svh - var(--nav-height)); }
   .hero h1 { padding-bottom: clamp(0rem, 100svh - 40.5rem, 1.5em); }
   .hero-ball { width: min(100vw, 28rem); translate: -4% 12%; }
   .hero-actions .btn { padding-inline: 1.2rem; font-size: 1rem; }
 }
+@media (max-width: 360px) { .hero-links { column-gap: var(--space-3); } } /* clear of Back to start */
 @media (max-width: 760px) and (max-height: 740px) { .hero-ball { margin-block: -5rem; } }
 
 @media print {
-  .intro, .back-button { display: none !important; }
-  .at-hero { overflow: visible; }
-  .has-gate .hero { position: relative; inset: auto; width: auto; height: auto; overflow: clip; }
+  .intro, .back-button, .sweep { display: none !important; }
+  .intro-on { overflow: visible; }
   .hero-grid { min-height: 0; }
   .hero h1 { font-size: 3rem; }
 }

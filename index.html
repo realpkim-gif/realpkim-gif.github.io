@@ -65,18 +65,19 @@
   </script>
   <script>
     const page = document.documentElement.classList;
-    const isAtHero = ["", "#top"].includes(location.hash);
-    page.add("has-gate"); // the hero is its own screen (js/gate.js)
-    if (isAtHero) page.add("at-hero");
+    page.add("has-js");
     if (matchMedia("(prefers-reduced-motion: no-preference)").matches) {
       const isBack = performance.getEntriesByType("navigation")[0]?.type === "back_forward";
       const hasIntro = !location.hash && !isBack;
       page.add("hero-wait");
-      if (hasIntro) page.add("intro-on");
+      if (hasIntro) {
+        page.add("intro-on");
+        // A reload lower down starts at the top again, where the opening is.
+        addEventListener("load", () => page.contains("intro-on") && scrollTo({ top: 0, behavior: "instant" }));
+      }
       setTimeout(() => page.contains("intro-ready") || page.remove("intro-on", "hero-wait"), hasIntro ? 6000 : 1500);
     }
   </script>
-  <script defer src="js/gate.js"></script>
   <script defer src="js/navigation.js"></script>
   <script defer src="js/contact.js"></script>
   <script defer src="js/takes.js"></script>
@@ -658,7 +659,7 @@
   <!-- Get in touch -->
   <section class="section contact on-brand" id="contact" aria-labelledby="contact-title">
     <div class="stage" data-stage="contact" aria-hidden="true"></div>
-    <div class="ball contact-ball"><img src="assets/images/ball.webp" width="1000" height="1000" loading="lazy" alt=""></div>
+    <div class="ball contact-ball"><img src="assets/images/planet.webp" width="1000" height="1000" loading="lazy" alt=""></div>
     <div class="wrap">
       <div class="section-head">
         <h2 id="contact-title">Get in touch</h2>
@@ -681,7 +682,8 @@
   </div>
 </main>
 
-<a class="btn back-button" href="#top"><svg class="icon" aria-hidden="true"><use href="#icon-up"/></svg><span>Back to start</span></a>
+<!-- Without the 3D planet this link simply scrolls up. With it, js/ball.js replays the opening. -->
+<a class="btn back-button" id="back-to-start" href="#top"><svg class="icon" aria-hidden="true"><use href="#icon-up"/></svg><span>Back to start</span></a>
 
 <footer class="site-footer on-brand">
   <div class="wrap footer-row">
@@ -694,6 +696,21 @@
     </div>
   </div>
 </footer>
+
+<!-- Back to start: the strips and rocks that sweep the page away (js/ball.js) -->
+<div class="sweep" id="sweep" aria-hidden="true" hidden>
+  <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+    <path class="strip-orange" d="M-300 760C200 980 520 120 900 330S1300 940 1950 420" pathLength="1"/>
+    <path class="strip-light" d="M1950 40C1350-160 1240 560 800 470S260-60-350 250" pathLength="1"/>
+    <path class="strip-ink" d="M-300 330C260 60 420 820 860 700S1350 80 1950 700" pathLength="1"/>
+    <path class="strip-red" d="M1900 960C1500 520 1050 1060 700 780S330 260-300 560" pathLength="1"/>
+    <path class="strip-sky" d="M-450 420C100-260 700 360 1050 40S1600-300 2050-60" pathLength="1"/>
+    <path class="strip-sky" d="M2050 240C1600 0 1400 340 1050 340S100 40-450 720" pathLength="1"/>
+    <path class="strip-sky" d="M-450 1020C100 340 700 960 1050 640S1600 300 2050 540" pathLength="1"/>
+    <path class="strip-sky" d="M2050 840C1600 600 1400 940 1050 940S100 640-450 1320" pathLength="1"/>
+  </svg>
+  <div class="stage" data-stage="sweep"></div>
+</div>
 
 </body>
 </html>
