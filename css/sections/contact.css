@@ -1,4 +1,4 @@
-/* The ball comes back together here as you arrive (js/ball.js). */
+/* The pieces gather again here as you arrive (js/ball.js). */
 /* Tighter at the top than other sections, so the address is on screen after one click. */
 .contact { isolation: isolate; overflow: clip; padding-top: clamp(3rem, 5vw, 5rem); }
 .contact .section-head { margin-bottom: clamp(2rem, 4vw, 4rem); }

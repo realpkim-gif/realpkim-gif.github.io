@@ -30,7 +30,8 @@
 .name-first { z-index: 0; margin-left: -0.085em; }
 .name-last { z-index: 2; margin: 0.1em 0 0 auto; }
 
-.hero .stage { z-index: 1; }
+/* The canvas holds still on the screen, so the pieces can cross it while the page scrolls. */
+.hero .stage { position: fixed; inset: var(--nav-height) 0 auto; z-index: 1; height: calc(100lvh - var(--nav-height)); }
 .hero-ball {
   grid-area: 1 / 1 / 2 / -1;
   place-self: center;
@@ -38,7 +39,7 @@
   z-index: 1;
   width: min(52vw, 50rem, 92svh);
   margin-block: -10rem; /* never makes the hero taller */
-  translate: 17% 10%;
+  translate: 17% 13%;
 }
 
 .hero-main { grid-area: 1 / 1 / 2 / 6; position: relative; z-index: 3; max-width: min(27rem, 37vw); }
@@ -92,7 +93,7 @@ html:not(.intro-ready) .intro-enter { visibility: hidden; }
 @media (max-width: 760px) {
   .hero-grid { align-content: space-between; min-height: calc(100svh - var(--nav-height)); }
   .hero h1 { padding-bottom: 1.5em; }
-  .hero-ball { width: min(100vw, 28rem); translate: -7% 4%; }
+  .hero-ball { width: min(100vw, 28rem); translate: -4% 12%; }
   .hero-actions .btn { padding-inline: 1.2rem; font-size: 1rem; }
 }
 

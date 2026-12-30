@@ -46,6 +46,8 @@ Text lines up on the page edge, column 5 and column 9. Keep new sections on thos
 | change the link preview | the `og:` and `twitter:` tags in `index.html`, and `assets/images/og.png` (1200×630) |
 | change where the planet sits | `.hero-ball` in `css/sections/hero.css`, `.contact-ball` in `css/sections/contact.css` |
 | add a project | copy a whole `<article class="project">` in `index.html`, give it a new `id`. Keep the lead near 20 words and the text near 55 so all projects match. Images are 1100×721 |
+| change how far apart the shattered planet floats | `loose` in `js/ball.js` |
+| change where the pieces go as you scroll | `leave` and `goal` in `js/ball.js` |
 | change the words circling the planet | `RING_TEXT` in `js/ball.js` |
 | turn the opening off | in the script at the top of `index.html`, set `hasIntro` to `false` |
 | add a résumé | save it as `assets/documents/patrick-kim-resume.pdf`, then add the line below to `.nav-links` in `index.html` |
@@ -66,7 +68,7 @@ Scripts all use `defer` and run in this order:
 
 The opening plays on a normal visit. It is skipped for visitors who prefer reduced motion, for links to a section, and on Back.
 
-`ball.js` loads three.js, the lighting and the Mars maps by itself. If the lighting or maps are missing it uses plainer ones. If anything else fails, or the visitor prefers reduced motion or has no graphics card, `assets/images/ball.webp` shows instead. It draws only while on screen. When frames run slow it lowers the resolution, then stops updating shadows, then switches to the still picture, to stay above 30 frames a second.
+`ball.js` loads three.js, the lighting and the Mars maps by itself. If the lighting or maps are missing it uses plainer ones. If anything else fails, or the visitor prefers reduced motion or has no graphics card, `assets/images/ball.webp` shows instead. It draws only while on screen. When frames run slow it lowers the resolution, then drops the shadows, then switches to the still picture, to stay above 30 frames a second.
 
 | Library | Version | Used for |
 |---|---|---|

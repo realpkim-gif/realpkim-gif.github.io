@@ -1,5 +1,6 @@
-/* The 3D planet: it waits in the opening, bursts, rebuilds itself in the hero, comes apart
-   as you scroll away and comes back together in Get in touch. One scene does all of it.
+/* The 3D planet: it waits whole in the opening, bursts, and stays shattered in the hero.
+   Scrolling sends the pieces across the screen until they are gone, and they gather again
+   in Get in touch. One scene does all of it.
 
    three.js draws it, GSAP times it, and a studio HDRI lights it. The shatter follows
    "Exploding 3D Objects with Three.js" by Yuri Artiukh for Codrops
@@ -364,7 +365,18 @@
         geometry, center, way, near,
         rest: near ? near * (0.1 + random() * 0.8) : 0,
         tilt: near * (random() - 0.5) * 2.4,
+        // Shattered: how far out it floats. Further on the broken side, closer at the top, where the name is.
+        loose: (0.1 + random() * 0.3 + near * random() * 0.9) * (way.y > 0.3 ? 0.6 : 1),
+        looseTilt: (random() - 0.5) * (0.7 + near * 2),
+        phase: random() * Math.PI * 2,
         reach: 1.5 + random() * 6,
+        // Scrolling: when it leaves (0 to 0.4) and where on the screen it ends up.
+        leave: random() * 0.4,
+        goal: (() => {
+          const x = way.x * 0.7 + (random() - 0.5) * 1.6;
+          const y = 0.25 + way.y * 0.4 + (random() - 0.5) * 1.5;
+          return new Vector3(x, y, x < 0 || y < 0 ? -1 - random() * 5 : random() * 4 - 1); // small and far where the text is
+        })(),
         spin: (random() - 0.5) * 14,
         axis: new Vector3(random() - 0.5, random() - 0.5, random() - 0.5).normalize(),
         lift: 0,
@@ -387,14 +399,27 @@
     const matrix = new THREE.Matrix4();
     const turn = new THREE.Quaternion();
     const spot = new Vector3();
-    const size = new Vector3(0.985, 0.985, 0.985);
-    const moveShards = (apart, cursor) => shards.forEach((shard) => {
+    const size = new Vector3();
+    const goal = new Vector3();
+    const unturn = new THREE.Quaternion();
+    const moveShards = (cursor) => shards.forEach((shard) => {
       // Pieces under the cursor rise toward it, then settle back.
       const pull = cursor ? Math.max(0, 1 - shard.way.angleTo(cursor) / 0.6) : 0;
       shard.lift += (pull * pull * 0.34 - shard.lift) * 0.12;
-      const distance = shard.rest + shard.lift + shard.reach * apart;
-      spot.copy(shard.center).addScaledVector(shard.way, distance);
-      turn.setFromAxisAngle(shard.axis, shard.tilt + shard.lift * 0.8 + shard.spin * apart);
+      const float = Math.sin(clock * 0.6 + shard.phase) * state.loose;
+      const rest = shard.rest + (shard.loose - shard.rest) * state.loose;
+      const tilt = shard.tilt + (shard.looseTilt - shard.tilt) * state.loose;
+      spot.copy(shard.center).addScaledVector(shard.way, rest + float * 0.05 + shard.lift + shard.reach * state.burst);
+
+      const gone = THREE.MathUtils.clamp((scattered() - shard.leave) / 0.6, 0, 1);
+      if (gone) {
+        // The goal is a place on the screen: undo the ball's own place, turn and size to reach it.
+        goal.set(shard.goal.x * edge.x, shard.goal.y * edge.y, shard.goal.z)
+          .sub(place.position).applyQuaternion(unturn).divideScalar(place.scale.x);
+        spot.lerp(goal, gone * (2 - gone));
+      }
+      turn.setFromAxisAngle(shard.axis, tilt + float * 0.12 + shard.lift * 0.8 + shard.spin * (state.burst + gone * 0.35));
+      size.setScalar(Math.max(0.0001, 0.985 * (1 - THREE.MathUtils.smoothstep(gone, 0.05, 0.95))));
       pieces.setMatrixAt(shard.id, matrix.compose(spot, turn, size));
     });
 
@@ -432,12 +457,17 @@
     /* ---------- Where the ball goes ---------- */
     const stages = {};
     document.querySelectorAll(".stage").forEach((stage) => {
-      stages[stage.dataset.stage] = { stage, box: stage.parentElement.querySelector(".ball"), isSeen: false };
+      const section = stage.parentElement;
+      stages[stage.dataset.stage] = { stage, section, box: section.querySelector(".ball"), isSeen: false };
     });
-    const state = { burst: 0, squeeze: 1, home: isOn() ? 0 : 1, heroApart: 0, contactApart: 0, dip: 0 };
+    // loose: 0 is whole, 1 is shattered. The two scattered values run from 0 to 1, all pieces gone.
+    const isWhole = isOn();
+    const state = { burst: 0, squeeze: 1, home: isWhole ? 0 : 1, loose: isWhole ? 0 : 1, heroScattered: 0, contactScattered: 0 };
     let current = stages.hero;
     const home = { x: 0, y: 0, scale: 1 };
     const middle = { x: 0, y: 0, scale: 1 };
+    const edge = { x: 1, y: 1 }; // the screen's right and top edge, in scene units
+    const scattered = () => (current === stages.hero ? state.heroScattered : state.contactScattered);
 
     const layout = () => {
       const { stage, box } = current;
@@ -448,6 +478,10 @@
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
       const unit = pixelsHigh / height;
+      edge.x = (width / 2) * unit;
+      edge.y = (height / 2) * unit;
+      // The hero's canvas stays with the screen while the page moves under it.
+      const scrolled = current === stages.hero ? window.scrollY : 0;
       const to = (target, x, y, radius) => {
         target.x = (x - width / 2) * unit;
         target.y = (height / 2 - y) * unit;
@@ -455,11 +489,11 @@
       };
       const frame = stage.getBoundingClientRect();
       const rest = box.getBoundingClientRect();
-      // The picture leaves room around the ball for loose pieces: its radius is 32% of the box.
-      to(home, rest.left - frame.left + rest.width / 2, rest.top - frame.top + rest.height / 2, rest.width * 0.32);
-      const screen = Math.min(height, window.innerHeight - frame.top - window.scrollY);
+      // The picture leaves room around the ball for loose pieces: its radius is 26.5% of the box.
+      to(home, rest.left - frame.left + rest.width / 2, rest.top + scrolled - frame.top + rest.height / 2, rest.width * 0.265);
+      const screen = Math.min(height, window.innerHeight - frame.top);
       to(middle, width / 2, screen * 0.45, Math.min(width * 0.29, screen * 0.27));
-      const reach = 3.4 * Math.max(home.scale, middle.scale);
+      const reach = Math.max(3.4 * home.scale, 3.4 * middle.scale, edge.x + 1);
       Object.assign(key.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: 0.1, far: 30 });
       key.shadow.camera.updateProjectionMatrix();
     };
@@ -473,11 +507,12 @@
     new ResizeObserver(layout).observe(document.body);
 
     const watcher = new IntersectionObserver((entries) => entries.forEach((entry) => {
-      const name = entry.target.dataset.stage;
+      const name = Object.keys(stages).find((key) => stages[key].section === entry.target);
       stages[name].isSeen = entry.isIntersecting;
+      stages[name].stage.style.visibility = entry.isIntersecting ? "" : "hidden"; // a jump past the hero leaves nothing behind
       if (entry.isIntersecting) moveTo(name);
-    }), { rootMargin: "10% 0px" });
-    Object.values(stages).forEach(({ stage }) => watcher.observe(stage));
+    }));
+    Object.values(stages).forEach(({ section }) => watcher.observe(section));
 
     /* ---------- Cursor: moves the camera, so near and far shift by different amounts ---------- */
     const lean = { x: 0, y: 0 };
@@ -502,15 +537,15 @@
       return ray.ray.intersectSphere(sphere, touch) ? ball.worldToLocal(touch).normalize() : null;
     };
 
-    /* ---------- Scrolling: apart when leaving the hero, together again at the end ---------- */
+    /* ---------- Scrolling: scattered when leaving the hero, gathered again at the end ---------- */
     if (ScrollTrigger) {
       gsap.registerPlugin(ScrollTrigger);
       gsap.to(state, {
-        heroApart: 0.42, dip: 1, ease: "power1.in",
-        scrollTrigger: { trigger: ".hero", start: "top top+=72", end: "bottom 15%", scrub: 0.5 },
+        heroScattered: 1, ease: "none",
+        scrollTrigger: { trigger: ".hero", start: "top top+=72", end: "bottom 12%", scrub: 0.5 },
       });
-      gsap.fromTo(state, { contactApart: 0.6 }, {
-        contactApart: 0, ease: "power1.out", immediateRender: false,
+      gsap.fromTo(state, { contactScattered: 0.9 }, {
+        contactScattered: 0, ease: "none", immediateRender: false,
         scrollTrigger: { trigger: ".contact", start: "top 75%", end: "bottom bottom", scrub: 0.5 },
       });
     }
@@ -519,7 +554,7 @@
     let isPaused = false;
     let clock = 0;
     /* Aims well above 30 frames a second. When frames run slow, a weaker graphics card gets
-       fewer pixels, then a still shadow, and at last the still picture, rather than fewer frames. */
+       fewer pixels, then no shadows, and at last the still picture, rather than fewer frames. */
     let slowFrames = 0;
     const keepSmooth = (delta) => {
       slowFrames = Math.max(0, slowFrames + (delta > 60 ? 3 : delta > 24 ? 1 : -1));
@@ -528,8 +563,8 @@
       if (sharpness > 0.5) {
         sharpness = Math.max(0.5, sharpness * 0.7);
         renderer.setPixelRatio(sharpness);
-      } else if (renderer.shadowMap.autoUpdate) {
-        renderer.shadowMap.autoUpdate = false;
+      } else if (key.castShadow) {
+        key.castShadow = false;
       } else {
         retire();
       }
@@ -541,28 +576,33 @@
       const seconds = Math.min(delta, 100) / 1000;
       if (!isPaused) clock += seconds;
       const isHero = current === stages.hero;
-      const apart = state.burst + (isHero ? state.heroApart : state.contactApart);
+      const gone = scattered();
+      const risen = isHero ? (window.scrollY * edge.y * 2) / current.stage.clientHeight : 0; // moves up with the page
 
-      place.position.set(mix(middle.x, home.x), mix(middle.y, home.y) - (isHero ? state.dip * 0.35 : 0), 0);
+      place.position.set(mix(middle.x, home.x), mix(middle.y, home.y) + risen * 0.8, 0);
       place.scale.setScalar(mix(middle.scale, home.scale) * state.squeeze);
-      world.rotation.set(0.3 + lean.y * 0.35, lean.x * 0.6 + apart * 1.1, -0.2);
+      world.rotation.set(0.3 + lean.y * 0.35, lean.x * 0.6 + state.burst * 1.1 + gone * 0.5, -0.2);
       ball.rotation.y = Math.sin(clock * 0.3) * 0.42; // sways, so the broken side stays in view
       ball.rotation.x = Math.sin(clock * 0.23) * 0.1;
       if (ring) ring.rotation.y -= isPaused ? 0 : 0.32 * seconds;
-      // The dust thins out as the planet comes apart, and is away during the opening.
-      rings.material.opacity = Math.max(0, state.home - apart * 2.2);
+      // The rings arrive after the burst and are the first to go.
+      rings.material.opacity = Math.max(0, state.home - state.burst * 2.2 - gone * 3);
       rings.visible = rings.material.opacity > 0.01 || !clock; // drawn once up front, so they never stutter in
-      rings.scale.setScalar(1 + apart * 0.8);
-      air.material.uniforms.amount.value = Math.max(0, 1 - apart * 5);
-      air.visible = apart < 0.2;
+      rings.scale.setScalar(1.06 + state.burst * 0.8 + gone);
+      // Only the whole planet holds its air.
+      air.material.uniforms.amount.value = Math.max(0, 1 - Math.max(state.burst, state.loose) * 5);
+      air.visible = air.material.uniforms.amount.value > 0;
       drift.value = clock * 0.035;
       ridge.value = 0.15 * place.scale.x;
-      core.scale.setScalar(Math.max(0.001, 1 - apart * 1.6));
+      core.scale.setScalar(Math.max(0.001, 1 - state.burst * 1.6 - gone * 1.7));
+      wall.material.opacity = 0.42 * (1 - gone * 0.75);
+      glow.intensity = 5 * Math.max(0, 1 - gone * 1.2);
       camera.position.set(lean.x * 1.3, -lean.y * 0.9, CAMERA);
       camera.lookAt(0, 0, 0);
       scene.updateMatrixWorld();
       camera.updateMatrixWorld();
-      moveShards(apart, isOn() || apart < 0.3 ? findCursor() : null);
+      ball.getWorldQuaternion(unturn).invert();
+      moveShards(gone < 0.1 ? findCursor() : null);
       renderer.render(scene, camera);
     };
     frame(0, 0);
@@ -587,15 +627,16 @@
       toggle.textContent = isPaused ? "Play motion" : "Pause motion";
     });
 
-    /* Leaving the opening without the burst (a section link): the ball is simply home. */
+    /* Leaving the opening without the burst (a section link): the planet is simply home, shattered. */
     window.addEventListener("intro:reveal", () => { if (!hasBurst) finish(); }, { once: true });
     const finish = () => {
       state.home = 1;
+      state.loose = 1;
       if (ring) world.remove(ring);
       ring = null;
     };
 
-    /* ---------- The burst, then the rebuild ---------- */
+    /* ---------- The burst: the pieces fly out, then drift back only partway ---------- */
     let hasBurst = false;
     burst = () => {
       if (hasBurst) return;
@@ -607,7 +648,7 @@
         .to(ring.scale, { x: 5, y: 2.4, z: 5, duration: 1.2, ease: "expo.out" }, 0.24)
         .to(ring.material, { opacity: 0, duration: 0.55 }, 0.3)
         .call(reveal, null, 0.75)
-        .to(state, { burst: 0, home: 1, duration: 1.7, ease: "power3.inOut" }, 0.95)
+        .to(state, { burst: 0, home: 1, loose: 1, duration: 1.7, ease: "power3.inOut" }, 0.95)
         .call(finish);
     };
   };
