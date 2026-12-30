@@ -44,9 +44,9 @@ Text lines up on the page edge, column 5 and column 9. Keep new sections on thos
 | change text, projects or links | `index.html` |
 | change a color or font size | `css/tokens.css`. `--brand` is the main color, `--ball-…` are the planet's |
 | change the link preview | the `og:` and `twitter:` tags in `index.html`, and `assets/images/og.png` (1200×630) |
-| change where the planet gathers in Get in touch | `.contact-ball` in `css/sections/contact.css` |
+| change where the pieces circle and gather | `.hero-ball` in `css/sections/hero.css`, `.contact-ball` in `css/sections/contact.css` |
 | add a project | copy a whole `<article class="project">` in `index.html`, give it a new `id`. Keep the lead near 20 words and the text near 55 so all projects match. Images are 1100×721 |
-| change how far the pieces drift back after the burst | `0.86` in `spreadOut` in `js/ball.js` (1 is not at all), and `pace` for their speed |
+| change how close together the pieces circle on the name page | `orbit` and `pace` in `js/ball.js` |
 | change where the pieces go when you scroll away | `turns`, `wide` and `rise` in `js/ball.js` |
 | change the length of the opening | the timeline under "The burst" in `js/ball.js` |
 | change the strips of Back to start | the paths in `#sweep` in `index.html`, their colors in `css/sections/hero.css`, their timing under "Back to start" in `js/ball.js` |

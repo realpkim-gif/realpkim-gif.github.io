@@ -1,5 +1,5 @@
 /* The 3D planet: it waits whole in the opening, fills with light, bursts, and stays shattered
-   in the hero, its pieces circling slowly across the whole screen. Scrolling away sweeps them
+   in the hero, its pieces circling close together. Scrolling away sweeps them
    around it until they are gone. In Get in touch they gather into the ringed planet. Back to start covers the
    page with strips and rocks, and the rocks form the planet again. One scene does all of it.
 
@@ -340,6 +340,8 @@
         geometry, center, way, near,
         rest: near ? near * (0.1 + random() * 0.8) : 0,
         tilt: near * (random() - 0.5) * 2.4,
+        // Shattered in the hero: where it circles, as radius, height and starting angle, and how fast.
+        orbit: { radius: 0.75 + random() ** 0.8 * 1.35, height: way.y * 0.7 + (random() - 0.5) * 0.5, angle: random() * Math.PI * 2 },
         pace: 0.05 + random() * 0.07,
         looseTilt: (random() - 0.5) * 5,
         phase: random() * Math.PI * 2,
@@ -352,7 +354,7 @@
         spin: (random() - 0.5) * 14,
         axis: new Vector3(random() - 0.5, random() - 0.5, random() - 0.5).normalize(),
         lift: 0,
-        spread: { radius: 1, angle: 0, depth: 0 }, // place in the hero, set by spreadOut
+        spread: { radius: 1, angle: 0, depth: 0 }, // place during Back to start, set by spreadOut
       };
     });
 
@@ -415,10 +417,8 @@
     const circling = new Vector3();
     const toBall = new THREE.Matrix4(); // from the scene into the turning ball
     const { clamp, lerp, smoothstep } = THREE.MathUtils;
-    /* Shattered in the hero: each piece stays about where the burst threw it, drawn slightly back
-       toward the middle. Radius 1 reaches the edge of the area, whatever its shape. */
-    const area = { x: 0, y: 0, wide: 1, high: 1, fit: 1 }; // fit: size of the pieces in it
-    const quiet = { x: 0, y: 0, wide: 0, high: 0 }; // the hero text: pieces shrink away behind it
+    /* Back to start: the pieces swing around the whole screen, about as far out as the burst throws
+       them. Radius 1 reaches the edge of the screen, whatever its shape. */
     const thrown = new THREE.Euler(0.3, 1.1, -0.2); // how the planet is turned when it bursts
     const spreadOut = () => shards.forEach(({ center, way, rest, reach, spread }) => {
       spot.copy(center).addScaledVector(way, rest + reach).applyEuler(thrown).multiplyScalar(middle.scale);
@@ -429,23 +429,14 @@
       spread.radius = 0.86 * Math.hypot(x, y);
       spread.depth = clamp(spot.z, -0.9, 2.4);
     });
-    /* Sets circling to the piece's place in the hero and returns its size there. */
-    const spreadAt = (shard, left, out, cursor) => {
-      const { spread } = shard;
-      const angle = spread.angle + (clock - shattered) * shard.pace * 0.5 + (left * 0.7 + state.whirl) * shard.turns;
-      const radius = lerp(spread.radius, shard.wide, out);
-      const x = lerp(area.x, 0, out) + Math.cos(angle) * radius * lerp(area.wide, edge.x, out);
-      const y = lerp(area.y, shard.rise * edge.y * 0.4, out) + Math.sin(angle) * radius * lerp(area.high, edge.y, out);
-      // Pieces under the cursor rise toward it, then settle back.
-      const pull = cursor ? Math.max(0, 1 - Math.hypot(x - cursor.x, y - cursor.y) / 0.8) : 0;
-      shard.lift += (pull * pull * 0.34 - shard.lift) * 0.12;
-      const depth = spread.depth + shard.lift * 4;
-      const away = 1 - depth / CAMERA; // x and y are as seen on screen
-      circling.set(x * away, y * away, depth);
-      const toText = Math.hypot(Math.max(0, Math.abs(x - quiet.x) - quiet.wide), Math.max(0, Math.abs(y - quiet.y) - quiet.high));
-      const sweeping = Math.min(1, state.whirl * 4);
-      return lerp(smoothstep(toText, 0.05, 0.65), 1, Math.max(out, sweeping)) * lerp(area.fit, 1.3, sweeping);
+    const swing = new Vector3();
+    const swingAt = ({ spread, turns, wide }, out) => {
+      const angle = spread.angle + state.whirl * turns;
+      const radius = lerp(spread.radius, wide, out);
+      const away = 1 - spread.depth / CAMERA; // x and y are as seen on screen
+      return swing.set(Math.cos(angle) * radius * edge.x * away, Math.sin(angle) * radius * edge.y * away, spread.depth).applyMatrix4(toBall);
     };
+
     const moveShards = (cursor, gone, isHero) => shards.forEach((shard) => {
       const float = Math.sin(clock * 0.6 + shard.phase) * state.loose;
       let left;
@@ -453,17 +444,28 @@
       let scale;
       if (isHero) {
         spot.copy(shard.center).addScaledVector(shard.way, shard.rest + shard.reach * state.burst);
-        // The farther out a piece is, the sooner it goes.
-        left = clamp((gone * (1 + 0.45 * smoothstep(shard.spread.radius, 0.45, 1.2)) - shard.leave) / 0.65, 0, 1);
-        let fit = 1;
+        // The farther out a piece will circle, the sooner it goes.
+        left = clamp((gone * (1 + 0.45 * smoothstep(shard.wide, 0.7, 1.2)) - shard.leave) / 0.65, 0, 1);
+        const sweeping = Math.min(1, state.whirl * 5);
         if (state.loose) {
-          fit = spreadAt(shard, left, left * (2 - left), cursor);
-          spot.lerp(circling.applyMatrix4(toBall), state.loose);
+          const out = left * (2 - left);
+          const angle = shard.orbit.angle + clock * shard.pace + left * shard.turns;
+          const radius = lerp(shard.orbit.radius, (shard.wide * edge.x) / place.scale.x, out);
+          circling.set(
+            Math.cos(angle) * radius,
+            lerp(shard.orbit.height, (shard.rise * edge.y) / place.scale.x, out) + float * 0.04,
+            -Math.sin(angle) * lerp(radius, Math.min(radius, 2.2), out) // wide orbits stay clear of the camera
+          );
+          if (sweeping) circling.lerp(swingAt(shard, out), sweeping);
+          spot.lerp(circling, state.loose);
         }
-        tilt = lerp(shard.tilt, shard.looseTilt + clock * shard.pace * 2, state.loose) + shard.spin * state.burst;
-        scale = lerp(0.985, 0.92 * fit, state.loose) * (1 - smoothstep(left, 0.1, 1));
-      } else {
         // Pieces under the cursor rise toward it, then settle back.
+        const pull = cursor ? Math.max(0, 1 - spot.angleTo(cursor) / 0.6) : 0;
+        shard.lift += (pull * pull * 0.34 - shard.lift) * 0.12;
+        spot.multiplyScalar(1 + shard.lift);
+        tilt = lerp(shard.tilt, shard.looseTilt + clock * shard.pace * 2, state.loose) + shard.spin * state.burst;
+        scale = lerp(0.985, lerp(0.72, 1.2, sweeping), state.loose) * (1 - smoothstep(left, 0.1, 1));
+      } else {
         const pull = cursor ? Math.max(0, 1 - shard.way.angleTo(cursor) / 0.6) : 0;
         shard.lift += (pull * pull * 0.34 - shard.lift) * 0.12;
         spot.copy(shard.center).addScaledVector(shard.way, shard.loose + float * 0.05 + shard.lift);
@@ -594,8 +596,6 @@
     let current = stages.hero;
     const home = { x: 0, y: 0, scale: 1 };
     const middle = { x: 0, y: 0, scale: 1 };
-    const heroText = stages.hero.section.querySelector(".hero-main");
-    let shattered = 0; // when the planet broke
     const edge = { x: 1, y: 1 }; // the screen's right and top edge, in scene units
 
     const layout = () => {
@@ -624,22 +624,10 @@
       };
       const rest = box.getBoundingClientRect();
       // The picture leaves room around the ball for loose pieces: its radius is 26.5% of the box.
-      to(home, rest.left - frame.left + rest.width / 2, rest.top - frame.top + rest.height / 2, rest.width * 0.265);
+      to(home, rest.left - frame.left + rest.width / 2, rest.top + (isHero ? window.scrollY : 0) - frame.top + rest.height / 2, rest.width * 0.265);
       const screen = Math.min(height, window.innerHeight - frame.top);
       to(middle, width / 2, screen * 0.45, Math.min(width * 0.29, screen * 0.27));
-      if (isHero) {
-        Object.assign(home, middle);
-        const { offsetLeft: left, offsetTop: top, offsetWidth: wide, offsetHeight: high } = heroText;
-        quiet.x = (left + wide / 2 - width / 2) * unit;
-        quiet.y = (height / 2 - top - high / 2) * unit;
-        quiet.wide = (wide / 2) * unit;
-        quiet.high = (high / 2) * unit;
-        // Where the text takes the full width, the pieces fill the space above it.
-        const isStacked = wide > width * 0.6;
-        const free = isStacked ? top : screen;
-        Object.assign(area, { x: 0, y: (height / 2 - free / 2) * unit, wide: edge.x, high: (free / 2) * unit, fit: isStacked ? 0.72 : 1 });
-        spreadOut();
-      }
+      if (isHero) spreadOut();
       const reach = Math.max(3.4 * home.scale, 3.4 * middle.scale, edge.x * 1.2 + 0.8);
       Object.assign(key.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: 0.1, far: 30 });
       key.shadow.camera.updateProjectionMatrix();
@@ -678,17 +666,16 @@
     const sphere = new THREE.Sphere();
     const touch = new Vector3();
     const findCursor = (isHero) => {
-      if (isHero && state.loose) return touch.set(pointer.x * edge.x, pointer.y * edge.y, 0);
       ray.setFromCamera(pointer, camera);
       sphere.center.copy(place.position);
-      sphere.radius = place.scale.x * 1.05;
+      sphere.radius = place.scale.x * (isHero ? lerp(1.05, 1.6, state.loose) : 1.05);
       return ray.ray.intersectSphere(sphere, touch) ? ball.worldToLocal(touch).normalize() : null;
     };
 
     /* ---------- Scrolling: the pieces go with the hero, and gather again at the end ---------- */
     if (ScrollTrigger) {
       gsap.registerPlugin(ScrollTrigger);
-      gsap.to(state, { scrolled: 1, ease: "none", scrollTrigger: { start: 0, end: () => window.innerHeight * 1.95, scrub: 0.5 } });
+      gsap.to(state, { scrolled: 1, ease: "none", scrollTrigger: { start: 0, end: () => window.innerHeight * (window.innerWidth > 760 ? 1.95 : 1.3), scrub: 0.5 } });
       gsap.to(state, { apart: 0, ease: "none", scrollTrigger: { trigger: ".contact", start: "top bottom", end: "top 35%", scrub: 0.4 } });
     } else {
       state.scrolled = 1;
@@ -730,7 +717,7 @@
       const near = isHero ? 1 - smoothstep(gone, 0, 0.8) : 1;
       place.position.set(mix(middle.x, home.x) * near, mix(middle.y, home.y) * near, 0);
       place.scale.setScalar(mix(middle.scale, home.scale) * state.squeeze);
-      world.rotation.set(0.3 + lean.y * 0.35, lean.x * 0.6 + (isHero ? state.burst * 1.1 : gone * 0.5), -0.2 * near);
+      world.rotation.set(0.3 + lean.y * 0.35 + (isHero ? gone * 0.25 : 0), lean.x * 0.6 + (isHero ? state.burst * 1.1 : gone * 0.5), -0.2 * near);
       ball.rotation.y = Math.sin(clock * 0.3) * 0.42; // sways, so the broken side stays in view
       ball.rotation.x = Math.sin(clock * 0.23) * 0.1;
       ring.rotation.y -= isPaused ? 0 : 0.32 * seconds;
@@ -807,7 +794,7 @@
     };
 
     /* ---------- The burst: light builds until the cracks give way, the pieces fly out, then
-       drift slightly back and keep circling ---------- */
+       are drawn into orbit ---------- */
     burst = () => {
       if (opening) return;
       root.classList.add("intro-open");
@@ -818,8 +805,8 @@
         .to(ring.scale, { x: 5, y: 2.4, z: 5, duration: 1.6, ease: "expo.out" }, 1.6)
         .to(ring.material, { opacity: 0, duration: 0.7 }, 1.65)
         .to(state, { charge: 0, duration: 1.1, ease: "power1.out" }, 1.75)
-        .call(() => { shattered = clock; reveal(); }, null, 2.4)
-        .to(state, { home: 1, loose: 1, duration: 2.4, ease: "power2.inOut" }, 2.5)
+        .call(reveal, null, 2.4)
+        .to(state, { burst: 0, home: 1, loose: 1, duration: 2.4, ease: "power2.inOut" }, 2.5)
         .call(finish);
     };
 
@@ -870,7 +857,7 @@
         .fromTo(sky, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.3, ease: "power2.inOut", stagger: 0.14 }, 0.85)
         .to(state, { swept: 0, duration: 1.7, ease: "power2.out" }, lead)
         .to(state, { whirl: 1, duration: 3.6 - lead, ease: "sine.inOut" }, lead)
-        .to(state, { burst: 0, duration: 1.2 }, lead)
+        .to(state, { burst: 0, home: 0, duration: 1.5, ease: "sine.inOut" }, lead)
         .to(state, { shade: 0.4, duration: 0.4 }, 0) // light shadows on the strips
         .to(state, { shade: 1, duration: 0.6 }, 2)
         .call(setOpening, null, 2.65)
