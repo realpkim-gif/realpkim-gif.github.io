@@ -1,4 +1,4 @@
-/* Hero entrance, and the name's two layers moving with the cursor and the scroll (GSAP).
+/* Hero entrance, and the name's two layers moving with the cursor and on leaving the hero (GSAP).
    The head of index.html adds .hero-wait so nothing flashes before the entrance.
    That class removes itself after a moment, so the hero shows even if GSAP never loads. */
 (() => {
@@ -6,9 +6,8 @@
 
   const root = document.documentElement;
   const show = () => root.classList.remove("hero-wait");
-  const { gsap, ScrollTrigger } = window;
-  if (!gsap || !ScrollTrigger) return show();
-  gsap.registerPlugin(ScrollTrigger);
+  const { gsap } = window;
+  if (!gsap) return show();
 
   const enter = () => {
     // Already visible (slow connection): leave it alone rather than hide it again.
@@ -26,14 +25,12 @@
     window.addEventListener("intro:reveal", enter);
     if (!root.classList.contains("intro-on")) document.fonts.ready.then(enter);
 
-    // Scrolling away pulls the name apart. The h1 lines move here, the cursor uses other properties.
-    gsap.timeline({
-      defaults: { ease: "none" },
-      scrollTrigger: { trigger: ".hero", start: "top top+=72", end: "bottom top", scrub: 0.4 },
-    })
+    // Leaving pulls the name apart. The h1 lines move here, the cursor uses other properties.
+    const apart = gsap.timeline({ paused: true, defaults: { ease: "none" } })
       .to(".name-first", { x: () => window.innerWidth * -0.16, y: () => window.innerHeight * 0.22 }, 0)
       .to(".name-last", { x: () => window.innerWidth * 0.14, y: () => window.innerHeight * -0.06 }, 0)
       .to(".hero-main", { y: () => window.innerHeight * -0.12 }, 0);
+    window.heroGate.watch((gone) => apart.progress(gone));
   });
 
   // Cursor depth: the back word moves with the far wall, the front word against it.
@@ -45,7 +42,7 @@
       return { depth, x: set("lean-x"), y: set("lean-y") };
     });
     window.addEventListener("pointermove", (event) => {
-      if (window.scrollY > window.innerHeight) return;
+      if (window.heroGate.gone) return;
       const x = event.clientX / window.innerWidth - 0.5;
       const y = event.clientY / window.innerHeight - 0.5;
       layers.forEach((layer) => {

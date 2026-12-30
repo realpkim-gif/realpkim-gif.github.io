@@ -8,8 +8,8 @@
   const useTicker = Boolean(gsap);
   const lenis = new Lenis({
     lerp: 0.14, anchors: true, stopInertiaOnNavigate: true, autoRaf: !useTicker,
-    // The start screen does not scroll, nor does the page while Back to start sweeps it away.
-    virtualScroll: () => !document.documentElement.matches(".intro-on, .is-sweeping"),
+    // The hero does not scroll, nor does the page while it slides in or is swept away.
+    virtualScroll: () => !document.documentElement.matches(".at-hero, .gate-moving, .is-sweeping"),
   });
 
   // One requestAnimationFrame loop: GSAP's ticker drives Lenis when GSAP is present.

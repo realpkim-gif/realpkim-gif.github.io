@@ -1,5 +1,5 @@
 /* The 3D planet: it waits whole in the opening, fills with light, bursts, and stays shattered
-   in the hero, its pieces circling close together. Scrolling away sweeps them
+   in the hero, its pieces circling close together. Leaving the hero sweeps them
    around it until they are gone. In Get in touch they gather into the ringed planet. Back to start covers the
    page with strips and rocks, and the rocks form the planet again. One scene does all of it.
 
@@ -24,8 +24,14 @@
 
   const root = document.documentElement;
   const intro = document.getElementById("intro");
-  const behind = [document.querySelector("main"), document.querySelector(".site-footer")]; // held back while the opening covers them
-  const holdBack = (isHeld) => behind.forEach((part) => { part.inert = isHeld; });
+  const gate = window.heroGate; // js/gate.js: 0 in the hero, 1 on the page below it
+  const main = document.querySelector("main");
+  const footer = document.querySelector(".site-footer");
+  /* Out of reach while the opening covers them. In the hero the footer stays out of reach. */
+  const holdBack = (isHeld) => {
+    main.inert = isHeld;
+    footer.inert = isHeld || gate.gone === 0;
+  };
   const { gsap, ScrollTrigger } = window;
   const isOn = () => root.classList.contains("intro-on");
 
@@ -596,6 +602,10 @@
     let current = stages.hero;
     const home = { x: 0, y: 0, scale: 1 };
     const middle = { x: 0, y: 0, scale: 1 };
+    const heroGone = () => {
+      const arrived = window.innerWidth > 760 ? 0.55 : 0.75; // how far gone when the page has slid in
+      return gate.gone * (arrived + (1 - arrived) * state.scrolled);
+    };
     const edge = { x: 1, y: 1 }; // the screen's right and top edge, in scene units
 
     const layout = () => {
@@ -624,7 +634,7 @@
       };
       const rest = box.getBoundingClientRect();
       // The picture leaves room around the ball for loose pieces: its radius is 26.5% of the box.
-      to(home, rest.left - frame.left + rest.width / 2, rest.top + (isHero ? window.scrollY : 0) - frame.top + rest.height / 2, rest.width * 0.265);
+      to(home, rest.left - frame.left + rest.width / 2, rest.top + (isHero ? gate.offset : 0) - frame.top + rest.height / 2, rest.width * 0.265);
       const screen = Math.min(height, window.innerHeight - frame.top);
       to(middle, width / 2, screen * 0.45, Math.min(width * 0.29, screen * 0.27));
       if (isHero) spreadOut();
@@ -637,7 +647,7 @@
       current = stages[name];
       current.stage.append(renderer.domElement);
       layout();
-      if (name === "contact") gsap.fromTo(state, { arriving: 1 }, { arriving: 0, duration: 1.4, ease: "power2.out" });
+      if (name === "contact") gsap.fromTo(state, { arriving: 1 }, { arriving: 0, duration: 2.6, ease: "power2.out" });
     };
     moveTo("hero");
     new ResizeObserver(layout).observe(document.body);
@@ -675,8 +685,8 @@
     /* ---------- Scrolling: the pieces go with the hero, and gather again at the end ---------- */
     if (ScrollTrigger) {
       gsap.registerPlugin(ScrollTrigger);
-      gsap.to(state, { scrolled: 1, ease: "none", scrollTrigger: { start: 0, end: () => window.innerHeight * (window.innerWidth > 760 ? 1.95 : 1.3), scrub: 0.5 } });
-      gsap.to(state, { apart: 0, ease: "none", scrollTrigger: { trigger: ".contact", start: "top bottom", end: "top 35%", scrub: 0.4 } });
+      gsap.to(state, { scrolled: 1, ease: "none", scrollTrigger: { start: 0, end: () => window.innerHeight * 1.2, scrub: 0.5 } });
+      gsap.to(state, { apart: 0, ease: "none", scrollTrigger: { trigger: ".contact", start: "top 60%", end: "bottom bottom", scrub: 1.4 } });
     } else {
       state.scrolled = 1;
       state.apart = 0;
@@ -703,7 +713,7 @@
     };
     const mix = (from, to) => from + (to - from) * state.home;
     const frame = (time, delta) => {
-      const isHero = isSweeping || state.scrolled < 1;
+      const isHero = isSweeping || heroGone() < 1;
       const isSeen = isHero || isAtContact;
       renderer.domElement.style.visibility = isSeen ? "" : "hidden"; // a jump down the page leaves nothing behind
       if (!isSeen && clock) return;
@@ -711,7 +721,7 @@
       keepSmooth(delta);
       const seconds = Math.min(delta, 100) / 1000;
       if (!isPaused) clock += seconds;
-      const gone = isSweeping ? state.swept : isHero ? state.scrolled : Math.max(state.apart, state.arriving);
+      const gone = isSweeping ? state.swept : isHero ? heroGone() : Math.max(state.apart, state.arriving);
 
       // Leaving pieces circle the middle of the screen rather than the planet's own place.
       const near = isHero ? 1 - smoothstep(gone, 0, 0.8) : 1;
@@ -826,7 +836,7 @@
       root.classList.add("intro-on", "hero-wait");
       opening = null;
       history.replaceState(null, "", location.pathname + location.search);
-      window.scrollTo({ top: 0, behavior: "instant" });
+      gate.reset();
     };
     const endSweep = () => {
       isSweeping = false;
@@ -842,7 +852,7 @@
       if (isOn() || root.classList.contains("is-sweeping")) return;
       opening?.kill();
       finish();
-      const isAtHero = state.scrolled < 1;
+      const isAtHero = heroGone() < 1;
       const lead = isAtHero || !isAtContact ? 0 : 0.45; // pieces in Get in touch swing out first
       root.classList.add("is-sweeping");
       holdBack(true);
@@ -850,7 +860,7 @@
       cover.hidden = false;
       sweep = gsap.timeline()
         .set(strips, { opacity: 1 })
-        .set(state, { charge: 0, squeeze: 1, swept: isAtHero ? state.scrolled : 1 })
+        .set(state, { charge: 0, squeeze: 1, swept: heroGone() })
         .to(state, { arriving: 1, duration: 0.45, ease: "power2.in" }, 0)
         .call(() => { isSweeping = true; }, null, lead || 0.001)
         .fromTo(colored, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.3, ease: "power2.inOut", stagger: 0.16 }, 0)
@@ -892,7 +902,6 @@
     build(THREE, hdri, skin);
     if (!isOn()) return;
     holdBack(true);
-    window.scrollTo({ top: 0, behavior: "instant" });
     root.classList.add("intro-ready");
   }).catch(reveal);
 

@@ -22,12 +22,13 @@ Plain HTML, CSS and JavaScript. No framework, no build step, nothing to install.
 │   ├── components.css    buttons, links, category labels, 3D stage, cards
 │   └── sections/         hero (and opening), now, about, work, skills, cards, contact
 └── js/
+    ├── gate.js           the hero as its own screen: which links leave it and return to it
     ├── navigation.js     mobile menu, current section
     ├── contact.js        Copy email button; Email me copies too
     ├── takes.js          READ MORE buttons
     ├── scroll.js         smooth scrolling
     ├── ball.js           the 3D planet: opening, hero, contact, Back to start, and Pause motion
-    ├── hero.js           hero entrance, name layers that follow the cursor and part on scroll
+    ├── hero.js           hero entrance, name layers that follow the cursor and part on leaving
     ├── reveal.js         fade-ups
     ├── parallax.js       loose pieces, sliding headings, bio that fills in
     ├── buttons.js        buttons that lean toward the cursor
@@ -47,7 +48,7 @@ Text lines up on the page edge, column 5 and column 9. Keep new sections on thos
 | change where the pieces circle and gather | `.hero-ball` in `css/sections/hero.css`, `.contact-ball` in `css/sections/contact.css` |
 | add a project | copy a whole `<article class="project">` in `index.html`, give it a new `id`. Keep the lead near 20 words and the text near 55 so all projects match. Images are 1100×721 |
 | change how close together the pieces circle on the name page | `orbit` and `pace` in `js/ball.js` |
-| change where the pieces go when you scroll away | `turns`, `wide` and `rise` in `js/ball.js` |
+| change where the pieces go when you leave the hero | `turns`, `wide` and `rise` in `js/ball.js` |
 | change the length of the opening | the timeline under "The burst" in `js/ball.js` |
 | change the strips of Back to start | the paths in `#sweep` in `index.html`, their colors in `css/sections/hero.css`, their timing under "Back to start" in `js/ball.js` |
 | change the color of its light | `--ball-ray…` in `css/tokens.css` |
@@ -65,11 +66,13 @@ Stylesheets load in order: tokens, base, layout, components, sections. Later fil
 
 Scripts all use `defer` and run in this order:
 
-1. `navigation`, `contact`, `takes`: need no library, so a slow CDN cannot delay them.
+1. `gate`, `navigation`, `contact`, `takes`: need no library, so a slow CDN cannot delay them.
 2. Lenis, GSAP, ScrollTrigger, SplitText, Vanilla-Tilt, from jsDelivr.
 3. `scroll`, `ball`, `hero`, `reveal`, `parallax`, `buttons`, `tilt`, `projects`: each checks for its library and does nothing if it is missing.
 
-Only the start screen, with the whole planet, is locked. After it opens, the page scrolls from the name on down. **Back to start** sweeps the page away and returns to that locked screen. Without the 3D planet it simply scrolls to the top.
+The hero does not scroll. Links and buttons leave it (`#content`, `#work`…) and return to it (`#top`), and the address decides which side a visitor lands on, so the browser's Back button and shared links work. A small hint names the button to press, and trying to scroll makes that button bounce. Without JavaScript the hero is simply the top of the page.
+
+**Back to start** sweeps the page away, rebuilds the planet and waits at the opening. Without the 3D planet it simply returns to the hero.
 
 The opening plays on a normal visit. Only a click, tap or key starts it, not scrolling. It is skipped for visitors who prefer reduced motion, for links to a section, and on Back.
 

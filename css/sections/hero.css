@@ -85,11 +85,22 @@ html:not(.intro-ready) .intro-enter, .intro-open .intro-enter { visibility: hidd
 
 /* The start screen is locked: only a click, tap or key opens it. */
 .intro-on { overflow: hidden; background: var(--brand); }
+
+/* ---------- The hero is a screen of its own (js/gate.js) ---------- */
+/* It covers the page and does not scroll. Links slide it up and the page into view.
+   Without JavaScript none of this applies and the hero is simply the top of the page. */
+.at-hero { overflow: hidden; background: var(--brand); }
+/* Only a screen too small for the hero can scroll it, so no text is ever out of reach. */
+.has-gate .hero { position: fixed; inset: var(--nav-height) auto auto 0; z-index: 0; width: 100vw; height: calc(100dvh - var(--nav-height)); overflow: hidden auto; }
+.has-gate .hero-grid { min-height: 100%; overflow-y: clip; }
 .page { position: relative; z-index: 1; } /* over the pieces still crossing the screen */
+.at-hero .hero { z-index: 2; }
+.hero-hint { display: none; margin-top: var(--space-3); font-size: var(--text-sm); font-weight: 700; }
+.has-gate .hero-hint { display: block; }
 
 /* ---------- Back to start ---------- */
 .back-button { display: none; }
-.has-js:not(.intro-on) .back-button {
+.has-gate:not(.intro-on) .back-button {
   position: fixed;
   right: var(--gutter);
   bottom: var(--space-5);
@@ -104,7 +115,7 @@ html:not(.intro-ready) .intro-enter, .intro-open .intro-enter { visibility: hidd
   --fill: var(--accent);
   --on-fill: #fff;
 }
-.has-js .site-footer { padding-bottom: 6rem; } /* clear of the button */
+.has-gate .site-footer { padding-bottom: 6rem; } /* clear of the button */
 
 /* Strips that sweep across and cover the page, and the canvas with the rocks above them. */
 .sweep { position: fixed; inset: 0; z-index: 30; overflow: clip; touch-action: none; }
@@ -125,7 +136,7 @@ html:not(.intro-ready) .intro-enter, .intro-open .intro-enter { visibility: hidd
   .hero h1 { padding-bottom: 0.5em; }
 }
 @media (max-width: 760px) {
-  .has-js .back-button.btn { width: 3rem; padding: 0; }
+  .has-gate .back-button.btn { width: 3rem; padding: 0; }
   .back-button span { position: absolute; clip-path: inset(50%); }
   .hero-grid { align-content: space-between; min-height: calc(100svh - var(--nav-height)); }
   .hero h1 { padding-bottom: clamp(0rem, 100svh - 40.5rem, 1.5em); }
@@ -137,7 +148,9 @@ html:not(.intro-ready) .intro-enter, .intro-open .intro-enter { visibility: hidd
 
 @media print {
   .intro, .back-button, .sweep { display: none !important; }
-  .intro-on { overflow: visible; }
+  .intro-on, .at-hero { overflow: visible; }
+  .has-gate .hero { position: relative; inset: auto; width: auto; height: auto; overflow: clip; }
+  .has-gate .hero-hint { display: none; }
   .hero-grid { min-height: 0; }
   .hero h1 { font-size: 3rem; }
 }

@@ -65,19 +65,19 @@
   </script>
   <script>
     const page = document.documentElement.classList;
-    page.add("has-js");
+    page.add("has-gate"); // the hero is its own screen (js/gate.js)
+    if (["", "#top"].includes(location.hash)) page.add("at-hero");
+    // A reload lower down starts at the top again.
+    addEventListener("load", () => page.contains("at-hero") && scrollTo({ top: 0, behavior: "instant" }));
     if (matchMedia("(prefers-reduced-motion: no-preference)").matches) {
       const isBack = performance.getEntriesByType("navigation")[0]?.type === "back_forward";
       const hasIntro = !location.hash && !isBack;
       page.add("hero-wait");
-      if (hasIntro) {
-        page.add("intro-on");
-        // A reload lower down starts at the top again, where the opening is.
-        addEventListener("load", () => page.contains("intro-on") && scrollTo({ top: 0, behavior: "instant" }));
-      }
+      if (hasIntro) page.add("intro-on");
       setTimeout(() => page.contains("intro-ready") || page.remove("intro-on", "hero-wait"), hasIntro ? 6000 : 1500);
     }
   </script>
+  <script defer src="js/gate.js"></script>
   <script defer src="js/navigation.js"></script>
   <script defer src="js/contact.js"></script>
   <script defer src="js/takes.js"></script>
@@ -165,6 +165,7 @@
           <a class="btn btn-primary" href="#content">Explore<svg class="icon" aria-hidden="true"><use href="#icon-down"/></svg></a>
           <a class="btn" href="#work">View my work</a>
         </div>
+        <p class="hero-hint">Press Explore to start scrolling</p>
         <div class="link-row hero-links">
           <a class="link" href="https://github.com/realpkim-gif" target="_blank" rel="noopener noreferrer">GitHub<svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg><span class="visually-hidden"> (opens in new tab)</span></a>
           <a class="link" href="https://www.linkedin.com/in/patrick-kim-10852a413" target="_blank" rel="noopener noreferrer">LinkedIn<svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg><span class="visually-hidden"> (opens in new tab)</span></a>
