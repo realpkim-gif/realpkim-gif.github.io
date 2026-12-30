@@ -1,6 +1,7 @@
-/* The 3D planet: it waits whole in the opening, bursts, and stays shattered in the hero.
-   Scrolling sends the pieces across the screen until they are gone, and they gather again
-   in Get in touch. One scene does all of it.
+/* The 3D planet: it waits whole in the opening, fills with light, bursts, and stays shattered
+   in the hero, its pieces circling. Leaving the hero sends them into wide orbits across the
+   screen, and they are gone after a little scrolling. They gather again in Get in touch.
+   One scene does all of it.
 
    three.js draws it, GSAP times it, and a studio HDRI lights it. The shatter follows
    "Exploding 3D Objects with Three.js" by Yuri Artiukh for Codrops
@@ -22,7 +23,7 @@
 
   const root = document.documentElement;
   const intro = document.getElementById("intro");
-  const covered = [document.querySelector("main"), document.querySelector(".site-footer")];
+  const main = document.querySelector("main"); // held back while the opening covers it
   const { gsap, ScrollTrigger } = window;
   const isOn = () => root.classList.contains("intro-on");
 
@@ -32,7 +33,7 @@
   const reveal = () => {
     if (!isOn()) return;
     root.classList.remove("intro-on");
-    covered.forEach((element) => { element.inert = false; });
+    main.inert = false;
     window.dispatchEvent(new Event("intro:reveal"));
   };
   const enter = () => {
@@ -57,14 +58,6 @@
       event.preventDefault();
       enter();
     });
-    // Scrolling counts too, but the page itself holds still until the burst hands over.
-    ["wheel", "touchmove"].forEach((type) => window.addEventListener(type, (event) => {
-      if (!isOn()) return;
-      event.preventDefault();
-      enter();
-    }, { passive: false }));
-    // A reload restores the old scroll position: go straight back to it.
-    window.addEventListener("scroll", () => window.scrollY > 0 && reveal(), { passive: true });
     if (window.matchMedia("(pointer: coarse)").matches) intro.querySelector("button").textContent = "Tap to enter";
   }
 
@@ -165,6 +158,9 @@
     ball.add(core);
     const glow = new THREE.PointLight(token("core"), 5, 0, 1.6);
     ball.add(glow);
+    const cool = core.material.color.clone();
+    const warm = glow.color.clone();
+    const hot = new Color(token("ray"));
 
     /* The planet, painted per pixel from where each point sat before it cracked (home).
        Outside: a skin of real Mars terrain, graded to the site's orange, with ridges raised
@@ -193,7 +189,8 @@
     const defines = { BROKEN: broken.toArray().map((n) => n.toFixed(4)).join(", ") };
     const drift = { value: 0 };
     const ridge = { value: 0 };
-    const colors = Object.fromEntries(["shell", "light", "dark", "mantle", "inside", "scatter"]
+    const heat = { value: 0 }; // light inside, shining through the cracks
+    const colors = Object.fromEntries(["shell", "light", "dark", "mantle", "inside", "scatter", "ray"]
       .map((name) => [name, { value: new Color(token(name)) }]));
 
     if (skin) {
@@ -207,13 +204,13 @@
       roughness: 0.85, metalness: 0, specularIntensity: 0.15, clearcoat: 0.08, clearcoatRoughness: 0.4, defines,
     });
     planet.onBeforeCompile = (shader) => {
-      Object.assign(shader.uniforms, colors, { drift, ridge });
+      Object.assign(shader.uniforms, colors, { drift, ridge, heat });
       if (skin) Object.assign(shader.uniforms, { surfaceMap: { value: skin[0] }, heightMap: { value: skin[1] } });
       shader.vertexShader = `attribute vec4 home;\nvarying vec4 vHome;\n${shader.vertexShader}`
         .replace("#include <begin_vertex>", "#include <begin_vertex>\nvHome = home;");
       shader.fragmentShader = `
-        uniform vec3 shell, light, dark, mantle, inside, scatter;
-        uniform float ridge;
+        uniform vec3 shell, light, dark, mantle, inside, scatter, ray;
+        uniform float ridge, heat;
         varying vec4 vHome;
         ${NOISE}
         #ifdef HAS_SKIN
@@ -266,6 +263,8 @@
           float through = pow(saturate(dot(eye, -normalize(behind + normal * 0.55))), 3.0);
           float thin = pow(1.0 - saturate(dot(normal, eye)), 2.2);
           totalEmissiveRadiance += scatter * diffuseColor.rgb * (through * 0.3 + thin * 0.4);
+          float deep = 1.0 - smoothstep(0.62, 1.02, length(vHome.xyz));
+          totalEmissiveRadiance += ray * heat * mix(0.25 + deep * 2.2, 0.12 + thin * 0.5, step(0.5, vHome.w));
         }`);
     };
 
@@ -305,34 +304,6 @@
     );
     ball.add(air);
 
-    /* Its rings: flat bands of dust that take the planet's shadow and cast their own. */
-    const RINGS = [1.2, 1.55];
-    const dust = document.createElement("canvas");
-    dust.width = 1024;
-    dust.height = 1024;
-    const pen = dust.getContext("2d");
-    for (let r = RINGS[0] / RINGS[1]; r < 0.995; r += 0.004) {
-      const isGap = r > 0.905 && r < 0.925;
-      pen.globalAlpha = isGap ? 0 : 0.55 + random() * 0.45;
-      pen.strokeStyle = random() > 0.45 ? token("light") : token("mantle");
-      pen.lineWidth = 2.6;
-      pen.beginPath();
-      pen.arc(512, 512, r * 512, 0, Math.PI * 2);
-      pen.stroke();
-    }
-    const dustMap = new THREE.CanvasTexture(dust);
-    dustMap.colorSpace = THREE.SRGBColorSpace;
-    dustMap.anisotropy = 8;
-    const rings = new THREE.Mesh(
-      new THREE.RingGeometry(...RINGS, 192),
-      new THREE.MeshStandardMaterial({ map: dustMap, transparent: true, side: THREE.DoubleSide, roughness: 0.8, depthWrite: false })
-    );
-    rings.customDepthMaterial = new THREE.MeshDepthMaterial({ map: dustMap, alphaTest: 0.3, side: THREE.DoubleSide });
-    rings.rotation.x = -Math.PI / 2;
-    rings.castShadow = true;
-    rings.receiveShadow = true;
-    world.add(rings);
-
     const shards = readShards().map(({ positions, indices }) => {
       const point = (i) => new Vector3(positions[i * 3], positions[i * 3 + 1], positions[i * 3 + 2]).divideScalar(32000);
       const center = new Vector3();
@@ -365,18 +336,17 @@
         geometry, center, way, near,
         rest: near ? near * (0.1 + random() * 0.8) : 0,
         tilt: near * (random() - 0.5) * 2.4,
-        // Shattered: how far out it floats. Further on the broken side, closer at the top, where the name is.
-        loose: (0.1 + random() * 0.3 + near * random() * 0.9) * (way.y > 0.3 ? 0.6 : 1),
-        looseTilt: (random() - 0.5) * (0.7 + near * 2),
+        // Shattered: where it circles, as radius, height and starting angle, and how fast.
+        orbit: { radius: 0.75 + random() ** 0.8 * 1.35, height: way.y * 0.7 + (random() - 0.5) * 0.5, angle: random() * Math.PI * 2 },
+        pace: 0.05 + random() * 0.07,
+        looseTilt: (random() - 0.5) * 5,
         phase: random() * Math.PI * 2,
         reach: 1.5 + random() * 6,
-        // Scrolling: when it leaves (0 to 0.4) and where on the screen it ends up.
-        leave: random() * 0.4,
-        goal: (() => {
-          const x = way.x * 0.7 + (random() - 0.5) * 1.6;
-          const y = 0.25 + way.y * 0.4 + (random() - 0.5) * 1.5;
-          return new Vector3(x, y, x < 0 || y < 0 ? -1 - random() * 5 : random() * 4 - 1); // small and far where the text is
-        })(),
+        // Leaving: when it goes (0 to 0.35), how far around, and the wide orbit it ends on.
+        leave: random() * 0.35,
+        turns: (0.7 + random() * 0.5) * Math.PI * 2,
+        wide: 0.45 + random() * 0.75, // of half the screen
+        rise: random() * 1.3 - 0.35,
         spin: (random() - 0.5) * 14,
         axis: new Vector3(random() - 0.5, random() - 0.5, random() - 0.5).normalize(),
         lift: 0,
@@ -400,28 +370,106 @@
     const turn = new THREE.Quaternion();
     const spot = new Vector3();
     const size = new Vector3();
-    const goal = new Vector3();
-    const unturn = new THREE.Quaternion();
-    const moveShards = (cursor) => shards.forEach((shard) => {
-      // Pieces under the cursor rise toward it, then settle back.
-      const pull = cursor ? Math.max(0, 1 - shard.way.angleTo(cursor) / 0.6) : 0;
-      shard.lift += (pull * pull * 0.34 - shard.lift) * 0.12;
+    const circling = new Vector3();
+    const { clamp, lerp, smoothstep } = THREE.MathUtils;
+    const moveShards = (cursor, gone) => shards.forEach((shard) => {
       const float = Math.sin(clock * 0.6 + shard.phase) * state.loose;
-      const rest = shard.rest + (shard.loose - shard.rest) * state.loose;
-      const tilt = shard.tilt + (shard.looseTilt - shard.tilt) * state.loose;
-      spot.copy(shard.center).addScaledVector(shard.way, rest + float * 0.05 + shard.lift + shard.reach * state.burst);
+      spot.copy(shard.center).addScaledVector(shard.way, shard.rest + shard.reach * state.burst);
 
-      const gone = THREE.MathUtils.clamp((scattered() - shard.leave) / 0.6, 0, 1);
-      if (gone) {
-        // The goal is a place on the screen: undo the ball's own place, turn and size to reach it.
-        goal.set(shard.goal.x * edge.x, shard.goal.y * edge.y, shard.goal.z)
-          .sub(place.position).applyQuaternion(unturn).divideScalar(place.scale.x);
-        spot.lerp(goal, gone * (2 - gone));
+      const left = clamp((gone - shard.leave) / 0.65, 0, 1);
+      if (state.loose) {
+        const out = left * (2 - left);
+        const angle = shard.orbit.angle + clock * shard.pace + left * shard.turns;
+        const radius = lerp(shard.orbit.radius, (shard.wide * edge.x) / place.scale.x, out);
+        circling.set(
+          Math.cos(angle) * radius,
+          lerp(shard.orbit.height, (shard.rise * edge.y) / place.scale.x, out) + float * 0.04,
+          -Math.sin(angle) * lerp(radius, Math.min(radius, 2.2), out) // wide orbits stay clear of the camera
+        );
+        spot.lerp(circling, state.loose);
       }
-      turn.setFromAxisAngle(shard.axis, tilt + float * 0.12 + shard.lift * 0.8 + shard.spin * (state.burst + gone * 0.35));
-      size.setScalar(Math.max(0.0001, 0.985 * (1 - THREE.MathUtils.smoothstep(gone, 0.05, 0.95))));
-      pieces.setMatrixAt(shard.id, matrix.compose(spot, turn, size));
+
+      // Pieces under the cursor rise toward it, then settle back.
+      const pull = cursor ? Math.max(0, 1 - spot.angleTo(cursor) / 0.6) : 0;
+      shard.lift += (pull * pull * 0.34 - shard.lift) * 0.12;
+      spot.multiplyScalar(1 + shard.lift);
+
+      const tilt = shard.tilt + (shard.looseTilt + clock * shard.pace * 2 - shard.tilt) * state.loose;
+      turn.setFromAxisAngle(shard.axis, tilt + float * 0.12 + shard.lift * 0.8 + shard.spin * (state.burst + left * 0.35));
+      const scale = lerp(0.985, 0.72, state.loose) * (1 - smoothstep(left, 0.1, 1));
+      pieces.setMatrixAt(shard.id, matrix.compose(spot, turn, size.setScalar(Math.max(0.0001, scale))));
     });
+
+    /* Light rays from inside, while the planet charges up and bursts. The pieces are drawn black
+       in front of the bright core, then that picture is smeared away from the core: volumetric
+       light scattering, as in GPU Gems 3, chapter 13, by Kenny Mitchell. */
+    const mask = new THREE.WebGLRenderTarget(1, 1);
+    const black = new THREE.MeshBasicMaterial({ color: "#000000" });
+    const rays = new THREE.Mesh(
+      new THREE.PlaneGeometry(2, 2),
+      new THREE.ShaderMaterial({
+        transparent: true, depthTest: false, depthWrite: false, premultipliedAlpha: true,
+        uniforms: {
+          mask: { value: mask.texture }, from: { value: new THREE.Vector2() }, wide: { value: 1 },
+          reach: { value: 1 }, amount: { value: 0 }, shine: { value: 1 },
+          ...Object.fromEntries(["ray-deep", "ray", "ray-hot"].map((name) => [name.replace("-", ""), { value: new Color().setStyle(token(name), THREE.LinearSRGBColorSpace) }])),
+        },
+        vertexShader: "varying vec2 at; void main() { at = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }",
+        fragmentShader: `
+          uniform sampler2D mask;
+          uniform vec2 from;
+          uniform float wide, reach, amount, shine;
+          uniform vec3 raydeep, ray, rayhot;
+          varying vec2 at;
+          const int STEPS = 40;
+          void main() {
+            vec2 way = (at - from) / float(STEPS);
+            float start = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453);
+            vec2 spot = at - way * start;
+            float light = 0.0, fade = 1.0;
+            for (int i = 0; i < STEPS; i++) {
+              light += texture2D(mask, spot).r * fade;
+              fade *= 0.975;
+              spot -= way;
+            }
+            light /= float(STEPS);
+            float far = length((at - from) * vec2(wide, 1.0)) / reach; // 1 at the planet's edge
+            float shaft = smoothstep(0.02, 0.5, light * shine) * 1.5 * exp(-far * 0.1) * (1.0 - smoothstep(1.4, 4.8, far));
+            float glow = exp(-far * far * 0.5) * 0.5 * smoothstep(0.55, 1.05, far); // the cracks stay visible
+            float power = (shaft + glow) * amount;
+            float cover = smoothstep(0.02, 0.7, power);
+            // Blood orange in the body of the light, white-hot in the middle, and a pale gold edge:
+            // a red one would turn gray against the blue page.
+            vec3 color = mix(vec3(1.0, 0.88, 0.68), rayhot, smoothstep(0.08, 0.3, power));
+            color = mix(color, mix(ray, raydeep, 0.45 * smoothstep(0.5, 1.2, far)), smoothstep(0.22, 0.75, power));
+            color = mix(color, rayhot, 0.9 * smoothstep(0.95, 1.6, power));
+            color = mix(color, vec3(1.0, 0.93, 0.78), smoothstep(1.3, 1.9, power) * exp(-far * 0.7));
+            gl_FragColor = vec4(color * cover, cover);
+          }`,
+      })
+    );
+    rays.frustumCulled = false;
+    rays.renderOrder = 9;
+    scene.add(rays);
+    const drawMask = () => {
+      const hidden = [wall, air, ring, rays].filter((part) => part && part.visible);
+      hidden.forEach((part) => { part.visible = false; });
+      pieces.material = black;
+      core.scale.multiplyScalar(1.42);
+      core.updateMatrixWorld();
+      renderer.shadowMap.enabled = false;
+      renderer.setRenderTarget(mask);
+      renderer.setClearColor("#000000", 1);
+      renderer.clear();
+      renderer.render(scene, camera);
+      renderer.setRenderTarget(null);
+      renderer.setClearColor("#000000", 0);
+      renderer.shadowMap.enabled = true;
+      core.scale.divideScalar(1.42);
+      core.updateMatrixWorld();
+      pieces.material = planet;
+      hidden.forEach((part) => { part.visible = true; });
+    };
 
     /* The name, wrapped around the ball during the opening. */
     let ring = null;
@@ -458,30 +506,34 @@
     const stages = {};
     document.querySelectorAll(".stage").forEach((stage) => {
       const section = stage.parentElement;
-      stages[stage.dataset.stage] = { stage, section, box: section.querySelector(".ball"), isSeen: false };
+      stages[stage.dataset.stage] = { stage, section, box: section.querySelector(".ball") };
     });
-    // loose: 0 is whole, 1 is shattered. The two scattered values run from 0 to 1, all pieces gone.
+    /* charge: light building up inside. loose: 0 is whole, 1 is shattered.
+       scrolled and apart run from 0 to 1, all pieces gone: below the hero, and in Get in touch. */
     const isWhole = isOn();
-    const state = { burst: 0, squeeze: 1, home: isWhole ? 0 : 1, loose: isWhole ? 0 : 1, heroScattered: 0, contactScattered: 0 };
+    const state = { charge: 0, burst: 0, squeeze: 1, home: isWhole ? 0 : 1, loose: isWhole ? 0 : 1, scrolled: 0, apart: 1, arriving: 1 };
     let current = stages.hero;
     const home = { x: 0, y: 0, scale: 1 };
     const middle = { x: 0, y: 0, scale: 1 };
     const edge = { x: 1, y: 1 }; // the screen's right and top edge, in scene units
-    const scattered = () => (current === stages.hero ? state.heroScattered : state.contactScattered);
+    const gate = window.heroGate; // js/gate.js: 0 in the hero, 1 on the page below it
+    const heroGone = () => gate.gone * (0.55 + 0.45 * state.scrolled);
 
     const layout = () => {
       const { stage, box } = current;
       const width = stage.clientWidth;
       const height = stage.clientHeight;
       if (!width || !height) return;
-      renderer.setSize(width, height, false);
+      const old = renderer.getSize(new THREE.Vector2());
+      if (old.x !== width || old.y !== height) renderer.setSize(width, height, false); // setting it blanks the canvas
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
       const unit = pixelsHigh / height;
       edge.x = (width / 2) * unit;
       edge.y = (height / 2) * unit;
-      // The hero's canvas stays with the screen while the page moves under it.
-      const scrolled = current === stages.hero ? window.scrollY : 0;
+      mask.setSize(Math.ceil(width / 3), Math.ceil(height / 3));
+      // The hero's canvas stays with the screen while the hero slides away.
+      const moved = current === stages.hero ? gate.offset : 0;
       const to = (target, x, y, radius) => {
         target.x = (x - width / 2) * unit;
         target.y = (height / 2 - y) * unit;
@@ -490,7 +542,7 @@
       const frame = stage.getBoundingClientRect();
       const rest = box.getBoundingClientRect();
       // The picture leaves room around the ball for loose pieces: its radius is 26.5% of the box.
-      to(home, rest.left - frame.left + rest.width / 2, rest.top + scrolled - frame.top + rest.height / 2, rest.width * 0.265);
+      to(home, rest.left - frame.left + rest.width / 2, rest.top + moved - frame.top + rest.height / 2, rest.width * 0.265);
       const screen = Math.min(height, window.innerHeight - frame.top);
       to(middle, width / 2, screen * 0.45, Math.min(width * 0.29, screen * 0.27));
       const reach = Math.max(3.4 * home.scale, 3.4 * middle.scale, edge.x + 1);
@@ -502,17 +554,14 @@
       current = stages[name];
       current.stage.append(renderer.domElement);
       layout();
+      if (name === "contact") gsap.fromTo(state, { arriving: 1 }, { arriving: 0, duration: 1.4, ease: "power2.out" });
     };
     moveTo("hero");
     new ResizeObserver(layout).observe(document.body);
 
-    const watcher = new IntersectionObserver((entries) => entries.forEach((entry) => {
-      const name = Object.keys(stages).find((key) => stages[key].section === entry.target);
-      stages[name].isSeen = entry.isIntersecting;
-      stages[name].stage.style.visibility = entry.isIntersecting ? "" : "hidden"; // a jump past the hero leaves nothing behind
-      if (entry.isIntersecting) moveTo(name);
-    }));
-    Object.values(stages).forEach(({ section }) => watcher.observe(section));
+    let isAtContact = false;
+    const watcher = new IntersectionObserver(([entry]) => { isAtContact = entry.isIntersecting; });
+    watcher.observe(stages.contact.section);
 
     /* ---------- Cursor: moves the camera, so near and far shift by different amounts ---------- */
     const lean = { x: 0, y: 0 };
@@ -533,21 +582,18 @@
     const findCursor = () => {
       ray.setFromCamera(pointer, camera);
       sphere.center.copy(place.position);
-      sphere.radius = place.scale.x * 1.05;
+      sphere.radius = place.scale.x * lerp(1.05, 1.6, state.loose);
       return ray.ray.intersectSphere(sphere, touch) ? ball.worldToLocal(touch).normalize() : null;
     };
 
-    /* ---------- Scrolling: scattered when leaving the hero, gathered again at the end ---------- */
+    /* ---------- Scrolling: the last pieces go early on the page, and gather again at the end ---------- */
     if (ScrollTrigger) {
       gsap.registerPlugin(ScrollTrigger);
-      gsap.to(state, {
-        heroScattered: 1, ease: "none",
-        scrollTrigger: { trigger: ".hero", start: "top top+=72", end: "bottom 12%", scrub: 0.5 },
-      });
-      gsap.fromTo(state, { contactScattered: 0.9 }, {
-        contactScattered: 0, ease: "none", immediateRender: false,
-        scrollTrigger: { trigger: ".contact", start: "top 75%", end: "bottom bottom", scrub: 0.5 },
-      });
+      gsap.to(state, { scrolled: 1, ease: "none", scrollTrigger: { start: 0, end: () => window.innerHeight * 1.2, scrub: 0.5 } });
+      gsap.to(state, { apart: 0, ease: "none", scrollTrigger: { trigger: ".contact", start: "top bottom", end: "top 35%", scrub: 0.4 } });
+    } else {
+      state.scrolled = 1;
+      state.apart = 0;
     }
 
     /* ---------- Frame loop, on GSAP's ticker ---------- */
@@ -571,38 +617,53 @@
     };
     const mix = (from, to) => from + (to - from) * state.home;
     const frame = (time, delta) => {
-      if (!current.isSeen && clock) return;
+      const isHero = heroGone() < 1;
+      const isSeen = isHero || isAtContact;
+      renderer.domElement.style.visibility = isSeen ? "" : "hidden"; // a jump down the page leaves nothing behind
+      if (!isSeen && clock) return;
+      moveTo(isHero ? "hero" : "contact");
       keepSmooth(delta);
       const seconds = Math.min(delta, 100) / 1000;
       if (!isPaused) clock += seconds;
-      const isHero = current === stages.hero;
-      const gone = scattered();
-      const risen = isHero ? (window.scrollY * edge.y * 2) / current.stage.clientHeight : 0; // moves up with the page
+      const gone = isHero ? heroGone() : Math.max(state.apart, state.arriving);
 
-      place.position.set(mix(middle.x, home.x), mix(middle.y, home.y) + risen * 0.8, 0);
+      // Leaving pieces circle the middle of the screen rather than the planet's own place.
+      const near = 1 - smoothstep(gone, 0, 0.8);
+      place.position.set(mix(middle.x, home.x) * near, mix(middle.y, home.y) * near, 0);
       place.scale.setScalar(mix(middle.scale, home.scale) * state.squeeze);
-      world.rotation.set(0.3 + lean.y * 0.35, lean.x * 0.6 + state.burst * 1.1 + gone * 0.5, -0.2);
+      world.rotation.set(0.3 + lean.y * 0.35 + gone * 0.25, lean.x * 0.6 + state.burst * 1.1, -0.2 * near);
       ball.rotation.y = Math.sin(clock * 0.3) * 0.42; // sways, so the broken side stays in view
       ball.rotation.x = Math.sin(clock * 0.23) * 0.1;
       if (ring) ring.rotation.y -= isPaused ? 0 : 0.32 * seconds;
-      // The rings arrive after the burst and are the first to go.
-      rings.material.opacity = Math.max(0, state.home - state.burst * 2.2 - gone * 3);
-      rings.visible = rings.material.opacity > 0.01 || !clock; // drawn once up front, so they never stutter in
-      rings.scale.setScalar(1.06 + state.burst * 0.8 + gone);
       // Only the whole planet holds its air.
-      air.material.uniforms.amount.value = Math.max(0, 1 - Math.max(state.burst, state.loose) * 5);
+      air.material.uniforms.amount.value = Math.max(0, 1 - Math.max(state.charge, state.burst * 5, state.loose * 5));
       air.visible = air.material.uniforms.amount.value > 0;
       drift.value = clock * 0.035;
       ridge.value = 0.15 * place.scale.x;
-      core.scale.setScalar(Math.max(0.001, 1 - state.burst * 1.6 - gone * 1.7));
-      wall.material.opacity = 0.42 * (1 - gone * 0.75);
-      glow.intensity = 5 * Math.max(0, 1 - gone * 1.2);
+      heat.value = state.charge;
+      // The core heats up, bursts with the planet, and only its light stays among the pieces.
+      core.material.color.copy(cool).lerp(hot, state.charge);
+      core.scale.setScalar(Math.max(0.001, (1 + state.charge * 0.12) * (1 - state.loose) - state.burst * 1.2));
+      wall.material.opacity = 0.42 * Math.max(0, 1 - gone * 1.8);
+      glow.color.copy(warm).lerp(hot, state.charge);
+      glow.intensity = (5 + state.charge * 40) * Math.max(0, 1 - gone * 1.2);
       camera.position.set(lean.x * 1.3, -lean.y * 0.9, CAMERA);
       camera.lookAt(0, 0, 0);
+      moveShards(gone < 0.1 ? findCursor() : null, gone);
       scene.updateMatrixWorld();
       camera.updateMatrixWorld();
-      ball.getWorldQuaternion(unturn).invert();
-      moveShards(gone < 0.1 ? findCursor() : null);
+
+      rays.visible = state.charge > 0.004 || !clock; // drawn once up front, so they never stutter in
+      if (rays.visible) {
+        const { from, wide, reach, amount, shine } = rays.material.uniforms;
+        spot.copy(place.position).project(camera);
+        from.value.set(spot.x / 2 + 0.5, spot.y / 2 + 0.5);
+        wide.value = camera.aspect;
+        reach.value = place.scale.x / pixelsHigh;
+        amount.value = state.charge;
+        shine.value = 2.2 - 1.2 * smoothstep(state.burst, 0.06, 0.3); // strongest while it has to squeeze through the cracks
+        drawMask();
+      }
       renderer.render(scene, camera);
     };
     frame(0, 0);
@@ -636,19 +697,22 @@
       ring = null;
     };
 
-    /* ---------- The burst: the pieces fly out, then drift back only partway ---------- */
+    /* ---------- The burst: light builds until the cracks give way, the pieces fly out, then
+       are drawn into orbit ---------- */
     let hasBurst = false;
     burst = () => {
       if (hasBurst) return;
       hasBurst = true;
+      root.classList.add("intro-open");
       gsap.timeline()
-        .to(state, { squeeze: 0.9, duration: 0.24, ease: "power2.in" })
-        .to(state, { squeeze: 1, duration: 0.2 })
-        .to(state, { burst: 1, duration: 1.05, ease: "expo.out" }, 0.24)
-        .to(ring.scale, { x: 5, y: 2.4, z: 5, duration: 1.2, ease: "expo.out" }, 0.24)
-        .to(ring.material, { opacity: 0, duration: 0.55 }, 0.3)
-        .call(reveal, null, 0.75)
-        .to(state, { burst: 0, home: 1, loose: 1, duration: 1.7, ease: "power3.inOut" }, 0.95)
+        .to(state, { charge: 1, duration: 1.6, ease: "sine.inOut" })
+        .to(state, { burst: 0.055, squeeze: 0.95, duration: 1.6, ease: "power1.in" }, 0)
+        .to(state, { burst: 1, squeeze: 1, duration: 1.5, ease: "expo.out" }, 1.6)
+        .to(ring.scale, { x: 5, y: 2.4, z: 5, duration: 1.6, ease: "expo.out" }, 1.6)
+        .to(ring.material, { opacity: 0, duration: 0.7 }, 1.65)
+        .to(state, { charge: 0, duration: 1.1, ease: "power1.out" }, 1.75)
+        .call(reveal, null, 2.4)
+        .to(state, { burst: 0, home: 1, loose: 1, duration: 2.4, ease: "power2.inOut" }, 2.5)
         .call(finish);
     };
   };
@@ -670,7 +734,7 @@
   ]).then(([THREE, hdri, , skin]) => {
     build(THREE, hdri, skin);
     if (!isOn()) return;
-    covered.forEach((element) => { element.inert = true; });
+    main.inert = true;
     root.classList.add("intro-ready");
   }).catch(reveal);
 

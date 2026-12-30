@@ -1,4 +1,5 @@
-/* "Copy email" button. The address itself is plain HTML and works without this. */
+/* "Copy email", and "Email me", which copies the address too: with no email app set up, a
+   mail link does nothing. The address itself is plain HTML and works without this. */
 (() => {
   "use strict";
 
@@ -42,4 +43,8 @@
       : "Copying is blocked here. The address is selected: press Ctrl+C or ⌘C.";
   });
   button.hidden = false;
+
+  document.getElementById("email-me").addEventListener("click", async () => {
+    if (await copy()) status.textContent = "Opening your email app. The address is copied too, in case nothing opens.";
+  });
 })();

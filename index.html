@@ -21,12 +21,12 @@
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Patrick Kim, ML researcher and student developer, around an orange ringed planet cracked open to its core, on sky blue">
+  <meta property="og:image:alt" content="Patrick Kim, ML researcher and student developer, among the floating pieces of a shattered orange planet, on sky blue">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Patrick Kim — ML Researcher &amp; Student Developer">
   <meta name="twitter:description" content="I build and compare ML models to see what actually works.">
   <meta name="twitter:image" content="https://realpkim-gif.github.io/assets/images/og.png">
-  <meta name="twitter:image:alt" content="Patrick Kim, ML researcher and student developer, around an orange ringed planet cracked open to its core, on sky blue">
+  <meta name="twitter:image:alt" content="Patrick Kim, ML researcher and student developer, among the floating pieces of a shattered orange planet, on sky blue">
 
   <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
@@ -64,8 +64,11 @@
   }
   </script>
   <script>
+    const page = document.documentElement.classList;
+    const isAtHero = ["", "#top"].includes(location.hash);
+    page.add("has-gate"); // the hero is its own screen (js/gate.js)
+    if (isAtHero) page.add("at-hero");
     if (matchMedia("(prefers-reduced-motion: no-preference)").matches) {
-      const page = document.documentElement.classList;
       const isBack = performance.getEntriesByType("navigation")[0]?.type === "back_forward";
       const hasIntro = !location.hash && !isBack;
       page.add("hero-wait");
@@ -73,6 +76,7 @@
       setTimeout(() => page.contains("intro-ready") || page.remove("intro-on", "hero-wait"), hasIntro ? 6000 : 1500);
     }
   </script>
+  <script defer src="js/gate.js"></script>
   <script defer src="js/navigation.js"></script>
   <script defer src="js/contact.js"></script>
   <script defer src="js/takes.js"></script>
@@ -116,10 +120,11 @@
 <svg hidden>
   <symbol id="icon-external" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></symbol>
   <symbol id="icon-down" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
+  <symbol id="icon-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
   <symbol id="icon-mail" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 7l9 6 9-6"/></symbol>
 </svg>
 
-<a class="skip-link" href="#main">Skip to content</a>
+<a class="skip-link" href="#content">Skip to content</a>
 
 <header class="site-header on-brand">
   <nav class="nav wrap" aria-label="Main">
@@ -134,9 +139,7 @@
       <li class="nav-extra"><a href="#hobbies">Outside of code</a></li>
       <!-- Résumé: once assets/documents/patrick-kim-resume.pdf exists, add its link here (see README). -->
     </ul>
-    <a class="btn btn-primary btn-compact" href="mailto:real.pkim@gmail.com" aria-label="Get in touch by email">
-      <svg class="icon" aria-hidden="true"><use href="#icon-mail"/></svg>Get in touch
-    </a>
+    <a class="btn btn-primary btn-compact" href="#contact"><svg class="icon" aria-hidden="true"><use href="#icon-mail"/></svg>Get in touch</a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
   </nav>
 </header>
@@ -158,17 +161,20 @@
         <p class="hero-eyebrow">ML Researcher · Student Developer · Peddie ’29</p>
         <p class="hero-headline">I build and compare ML models to see what <span>actually works</span>.</p>
         <div class="hero-actions">
-          <a class="btn btn-primary" href="#contact">Get in touch<svg class="icon" aria-hidden="true"><use href="#icon-down"/></svg></a>
-          <a class="btn" href="#work">View my work<svg class="icon" aria-hidden="true"><use href="#icon-down"/></svg></a>
+          <a class="btn btn-primary" href="#content">Explore<svg class="icon" aria-hidden="true"><use href="#icon-down"/></svg></a>
+          <a class="btn" href="#work">View my work</a>
         </div>
         <div class="link-row hero-links">
           <a class="link" href="https://github.com/realpkim-gif" target="_blank" rel="noopener noreferrer">GitHub<svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg><span class="visually-hidden"> (opens in new tab)</span></a>
           <a class="link" href="https://www.linkedin.com/in/patrick-kim-10852a413" target="_blank" rel="noopener noreferrer">LinkedIn<svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg><span class="visually-hidden"> (opens in new tab)</span></a>
-          <a class="link" href="mailto:real.pkim@gmail.com">Email<svg class="icon" aria-hidden="true"><use href="#icon-mail"/></svg></a>
+          <a class="link" href="#contact">Email<svg class="icon" aria-hidden="true"><use href="#icon-mail"/></svg></a>
         </div>
       </div>
     </div>
   </section>
+
+  <!-- Everything below the hero -->
+  <div class="page" id="content">
 
   <!-- Now: who I am, what is new, three results -->
   <section class="section now" id="now" aria-labelledby="now-title">
@@ -661,7 +667,7 @@
       <p class="contact-text">I welcome research collaborations, engineering discussions, opportunities, and feedback on my work. Email is the fastest way to reach me.</p>
       <a class="contact-email" id="email-address" href="mailto:real.pkim@gmail.com">real.pkim<wbr>@gmail<wbr>.com</a>
       <div class="contact-actions">
-        <a class="btn btn-primary" href="mailto:real.pkim@gmail.com"><svg class="icon" aria-hidden="true"><use href="#icon-mail"/></svg>Email me</a>
+        <a class="btn btn-primary" id="email-me" href="mailto:real.pkim@gmail.com"><svg class="icon" aria-hidden="true"><use href="#icon-mail"/></svg>Email me</a>
         <button class="btn" id="copy-email" type="button" hidden>Copy email</button>
       </div>
       <p class="contact-status" id="copy-status" role="status"></p>
@@ -672,13 +678,16 @@
     </div>
   </section>
 
+  </div>
 </main>
+
+<a class="btn back-button" href="#top"><svg class="icon" aria-hidden="true"><use href="#icon-up"/></svg><span>Back to start</span></a>
 
 <footer class="site-footer on-brand">
   <div class="wrap footer-row">
     <p class="footer-note">© 2026 Patrick Kim. Built with plain HTML, CSS &amp; JavaScript.</p>
     <div class="footer-links">
-      <a class="link" href="mailto:real.pkim@gmail.com">Email</a>
+      <a class="link" href="#contact">Email</a>
       <a class="link" href="https://www.linkedin.com/in/patrick-kim-10852a413" target="_blank" rel="noopener noreferrer">LinkedIn<svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg><span class="visually-hidden"> (opens in new tab)</span></a>
       <a class="link" href="https://github.com/realpkim-gif" target="_blank" rel="noopener noreferrer">GitHub<svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg><span class="visually-hidden"> (opens in new tab)</span></a>
       <button class="link" id="motion-toggle" type="button" hidden>Pause motion</button>

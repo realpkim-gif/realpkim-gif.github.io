@@ -51,7 +51,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 }
 
 /* Section targets take focus after a jump; they need no ring of their own. */
-[tabindex="-1"]:focus { outline: none; }
+[tabindex="-1"]:focus { outline: none; border-radius: 0; }
 
 .visually-hidden {
   position: absolute;

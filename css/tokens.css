@@ -31,6 +31,9 @@
   --ball-core: #fff6dc;
   --ball-scatter: #ff9a3d; /* light passing through the thin edges */
   --ball-shadow: #0a5fa8;
+  --ball-ray-deep: #b81400; /* light rays before the burst: blood orange, orange, near the core */
+  --ball-ray: #ff4a0d;
+  --ball-ray-hot: #ff9a35;
 
   /* Type: one family. Display text uses its widest, heaviest cut. */
   --font: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;

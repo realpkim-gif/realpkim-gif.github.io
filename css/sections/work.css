@@ -73,22 +73,6 @@
 }
 .project-media figcaption { margin-top: var(--space-4); color: var(--muted); font-size: var(--text-sm); }
 
-/* Preview that follows the cursor over closed rows (js/projects.js). */
-.peek {
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: 4;
-  width: clamp(16rem, 24vw, 25rem);
-  aspect-ratio: 1100 / 721;
-  overflow: hidden;
-  pointer-events: none;
-  visibility: hidden;
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-}
-.peek img { width: 100%; height: 100%; object-fit: cover; }
-
 .work-drift { top: 1.5rem; right: 9%; width: clamp(9rem, 19vw, 19rem); }
 
 @media (max-width: 1080px) {
@@ -100,4 +84,3 @@
   .project summary > :not(.project-sign) { grid-area: auto / 1; text-align: left; }
   .project summary .project-sign { grid-area: 1 / 2 / span 3 / 3; }
 }
-@media print { .peek { display: none; } }

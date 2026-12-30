@@ -31,7 +31,7 @@
 .name-last { z-index: 2; margin: 0.1em 0 0 auto; }
 
 /* The canvas holds still on the screen, so the pieces can cross it while the page scrolls. */
-.hero .stage { position: fixed; inset: var(--nav-height) 0 auto; z-index: 1; height: calc(100lvh - var(--nav-height)); }
+.hero .stage { position: fixed; inset: var(--nav-height) auto auto 0; z-index: 1; width: 100vw; height: calc(100lvh - var(--nav-height)); }
 .hero-ball {
   grid-area: 1 / 1 / 2 / -1;
   place-self: center;
@@ -81,7 +81,34 @@
   background: var(--ink);
   border-radius: 99rem;
 }
-html:not(.intro-ready) .intro-enter { visibility: hidden; }
+html:not(.intro-ready) .intro-enter, .intro-open .intro-enter { visibility: hidden; }
+
+/* ---------- A screen of its own (js/gate.js) ---------- */
+/* The hero covers the page and does not scroll. Links slide it up and the page into view.
+   Without JavaScript none of this applies and the hero is simply the top of the page. */
+.at-hero { overflow: hidden; background: var(--brand); }
+/* Only a screen too small for the hero can scroll it, so no text is ever out of reach. */
+.has-gate .hero { position: fixed; inset: var(--nav-height) auto auto 0; z-index: 0; width: 100vw; height: calc(100dvh - var(--nav-height)); overflow: hidden auto; }
+.has-gate .hero-grid { min-height: 100%; overflow-y: clip; }
+.has-gate .page { position: relative; z-index: 1; }
+.at-hero .hero { z-index: 2; }
+.back-button { display: none; }
+.has-gate:not(.at-hero, .gate-moving) .back-button {
+  position: fixed;
+  right: var(--gutter);
+  bottom: var(--space-5);
+  z-index: 9;
+  display: inline-flex;
+  min-height: 3rem;
+  padding-inline: var(--space-5);
+  color: #fff;
+  font-size: var(--text-sm);
+  background: var(--ink);
+  border-color: var(--ink);
+  --fill: var(--accent);
+  --on-fill: #fff;
+}
+.has-gate .site-footer { padding-bottom: 6rem; } /* clear of the button */
 
 /* Too short for the text to sit beside Kim: it moves below. */
 @media (max-width: 900px), (max-height: 600px) {
@@ -91,14 +118,19 @@ html:not(.intro-ready) .intro-enter { visibility: hidden; }
   .hero h1 { padding-bottom: 0.5em; }
 }
 @media (max-width: 760px) {
+  .has-gate .back-button { width: 3rem; padding: 0; }
+  .back-button span { position: absolute; clip-path: inset(50%); }
   .hero-grid { align-content: space-between; min-height: calc(100svh - var(--nav-height)); }
-  .hero h1 { padding-bottom: 1.5em; }
+  .hero h1 { padding-bottom: clamp(0rem, 100svh - 40.5rem, 1.5em); }
   .hero-ball { width: min(100vw, 28rem); translate: -4% 12%; }
   .hero-actions .btn { padding-inline: 1.2rem; font-size: 1rem; }
 }
+@media (max-width: 760px) and (max-height: 740px) { .hero-ball { margin-block: -5rem; } }
 
 @media print {
-  .intro { display: none !important; }
+  .intro, .back-button { display: none !important; }
+  .at-hero { overflow: visible; }
+  .has-gate .hero { position: relative; inset: auto; width: auto; height: auto; overflow: clip; }
   .hero-grid { min-height: 0; }
   .hero h1 { font-size: 3rem; }
 }

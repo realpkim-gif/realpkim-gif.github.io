@@ -42,5 +42,5 @@
     (entries) => entries.forEach((entry) => entry.isIntersecting && mark(entry.target.id)),
     { rootMargin: "-35% 0px -64% 0px" }
   );
-  document.querySelectorAll("main > section").forEach((section) => observer.observe(section));
+  document.querySelectorAll("main section[id]").forEach((section) => observer.observe(section));
 })();
