@@ -1,0 +1,150 @@
+/* Page frame: width, grid, navbar, sections, footer. */
+.wrap {
+  width: 100%;
+  max-width: calc(var(--page) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+/* Twelve columns. Sections place things unevenly on it. */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--gap);
+}
+
+/* ---------- Navbar ---------- */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  color: var(--on-brand);
+  background: var(--brand);
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2) var(--space-5);
+  min-height: var(--nav-height);
+}
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  min-width: var(--target);
+  min-height: var(--target);
+  margin-right: auto;
+  font-size: 1.0625rem;
+  font-stretch: 125%;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+.logo-short { display: none; }
+
+.nav-links { display: flex; gap: var(--space-1); }
+.nav-links a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target);
+  padding-inline: var(--space-3);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+.nav-links a::after {
+  content: "";
+  position: absolute;
+  inset: auto var(--space-3) 0.5rem;
+  height: 2px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--ease);
+}
+.nav-links a:hover::after,
+.nav-links a[aria-current]::after { transform: scaleX(1); }
+.nav-extra { display: none; }
+.nav-toggle { display: none; }
+
+@media (max-width: 860px) {
+  .nav { gap: var(--space-2); }
+  .nav-extra { display: block; }
+
+  /* Without JavaScript the links simply wrap onto a second row. */
+  .nav:not(.is-enhanced) { flex-wrap: wrap; }
+  .nav:not(.is-enhanced) .nav-links { order: 1; flex-wrap: wrap; width: 100%; margin-left: calc(-1 * var(--space-3)); }
+
+  .is-enhanced .nav-toggle {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--target);
+    padding-inline: var(--space-3);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    border: 1.5px solid currentColor;
+    border-radius: 99rem;
+    padding-inline: var(--space-4);
+  }
+  .is-enhanced .nav-links {
+    display: none;
+    position: absolute;
+    inset: 100% 0 auto;
+    flex-direction: column;
+    gap: 0;
+    padding: var(--space-2) var(--gutter) var(--space-4);
+    background: var(--brand);
+  }
+  .is-enhanced.is-open .nav-links { display: flex; }
+  .is-enhanced .nav-links a {
+    display: flex;
+    min-height: 3.25rem;
+    padding-inline: 0;
+    font-size: var(--text-md);
+  }
+  .is-enhanced .nav-links li + li { border-top: 1px solid color-mix(in srgb, currentColor 30%, transparent); }
+  .is-enhanced .nav-links a::after { inset: auto auto 0.6rem 0; width: 1.5rem; }
+}
+
+@media (max-width: 480px) {
+  .logo-full { display: none; }
+  .logo-short { display: inline; }
+}
+
+/* ---------- Sections ---------- */
+.section { position: relative; padding-block: var(--section); }
+main { overflow-x: clip; }
+.section .wrap { position: relative; }
+.section-head { margin-bottom: clamp(3rem, 7vw, 7rem); }
+.section-head h2 {
+  margin-left: -0.05em; /* the letters' own side space hangs outside the edge */
+  font-size: var(--text-2xl);
+  font-stretch: 125%;
+  font-weight: 800;
+  letter-spacing: -0.055em;
+  line-height: 0.92;
+}
+
+/* Loose pieces of the ball, drifting at their own speed (js/parallax.js). */
+.drift { position: absolute; pointer-events: none; }
+@media (max-width: 760px) { .drift { scale: 0.6; } }
+@media print { .drift { display: none; } }
+
+/* ---------- Footer ---------- */
+.site-footer {
+  padding-block: var(--space-6);
+}
+.footer-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-6);
+}
+.footer-links { display: flex; flex-wrap: wrap; gap: 0 var(--space-5); }
+.footer-note { color: var(--muted); font-size: var(--text-sm); }
+
+@media print {
+  .site-header { position: static; }
+  .nav-links, .nav-toggle, .footer-links { display: none; }
+}

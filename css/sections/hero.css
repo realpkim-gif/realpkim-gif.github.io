@@ -1,0 +1,156 @@
+/* Hero and opening. Layers from back to front: Patrick, the 3D ball, Kim, the text. */
+.hero { position: relative; isolation: isolate; overflow: clip; }
+.hero-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  align-items: end;
+  min-height: calc(100svh - var(--nav-height));
+  padding-block: clamp(1.5rem, 4vw, 3.5rem) clamp(2.5rem, 5vw, 5rem);
+}
+
+.hero h1 {
+  --size: calc((min(100vw, var(--page) + 2 * var(--gutter)) - 2 * var(--gutter)) / 4.01); /* Patrick spans the page */
+  grid-area: 1 / 1 / 2 / -1;
+  align-self: start;
+  font-size: var(--size);
+  font-stretch: 125%;
+  font-weight: 800;
+  letter-spacing: -0.055em;
+  line-height: 0.84;
+  white-space: nowrap;
+}
+/* --lean-x and --lean-y follow the cursor (js/hero.js), apart from the scroll's transform. */
+.hero h1 span {
+  display: block;
+  position: relative;
+  left: calc(var(--lean-x, 0) * 1px);
+  top: calc(var(--lean-y, 0) * 1px);
+  width: fit-content;
+}
+.name-first { z-index: 0; margin-left: -0.085em; }
+.name-last { z-index: 2; margin: 0.1em 0 0 auto; }
+
+/* The canvas holds still on the screen, so the pieces can cross it while the page scrolls. */
+.hero .stage { position: fixed; inset: var(--nav-height) auto auto 0; z-index: 1; width: 100vw; height: calc(100lvh - var(--nav-height)); }
+.hero-ball {
+  grid-area: 1 / 1 / 2 / -1;
+  place-self: center;
+  position: relative;
+  z-index: 1;
+  width: min(52vw, 50rem, 92svh);
+  margin-block: -10rem; /* never makes the hero taller */
+  translate: 17% 13%;
+}
+
+.hero-main { grid-area: 1 / 1 / 2 / 6; position: relative; z-index: 3; max-width: min(27rem, 37vw); }
+.hero-eyebrow { font-size: var(--text-sm); font-weight: 600; }
+.hero-eyebrow span { display: block; }
+.hero-headline {
+  margin-top: var(--space-4);
+  font-size: clamp(1.5rem, 1.1rem + 1.1vw, 2.125rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+.hero-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-5); }
+.hero-links { margin-top: var(--space-3); }
+
+/* Set by the head script, removed by js/hero.js. */
+.hero-wait .hero-grid > * { opacity: 0; }
+
+/* ---------- Opening ---------- */
+.intro {
+  position: fixed;
+  inset: var(--nav-height) 0 0;
+  z-index: 5; /* under the navbar, so contact is one click away from the first second */
+  display: none;
+  cursor: pointer;
+  touch-action: none;
+}
+.intro-on .intro { display: block; }
+.intro-enter {
+  position: absolute;
+  inset: auto 0 clamp(1.5rem, 6vh, 3.5rem);
+  width: fit-content;
+  min-height: 3.5rem;
+  margin-inline: auto;
+  padding: var(--space-2) 1.75rem;
+  color: #fff;
+  font-weight: 600;
+  background: var(--ink);
+  border-radius: 99rem;
+}
+html:not(.intro-ready) .intro-enter, .intro-open .intro-enter { visibility: hidden; }
+
+/* The start screen is locked: only a click, tap or key opens it. */
+.intro-on { overflow: hidden; background: var(--brand); }
+
+/* ---------- The hero is a screen of its own (js/gate.js) ---------- */
+/* It covers the page and does not scroll. Links slide it up and the page into view.
+   Without JavaScript none of this applies and the hero is simply the top of the page. */
+.at-hero { overflow: hidden; background: var(--brand); }
+/* Only a screen too small for the hero can scroll it, so no text is ever out of reach. */
+.has-gate .hero { position: fixed; inset: var(--nav-height) auto auto 0; z-index: 0; width: 100vw; height: calc(100dvh - var(--nav-height)); overflow: hidden auto; }
+.has-gate .hero-grid { min-height: 100%; overflow-y: clip; }
+.page { position: relative; z-index: 1; } /* over the pieces still crossing the screen */
+.at-hero .hero { z-index: 2; }
+.hero-hint { display: none; margin-top: var(--space-3); font-size: var(--text-sm); font-weight: 700; }
+.has-gate .hero-hint { display: block; }
+
+/* ---------- Back to start ---------- */
+.back-button { display: none; }
+.has-gate:not(.intro-on) .back-button {
+  position: fixed;
+  right: var(--gutter);
+  bottom: var(--space-5);
+  z-index: 9;
+  display: inline-flex;
+  min-height: 3rem;
+  padding-inline: var(--space-5);
+  color: #fff;
+  font-size: var(--text-sm);
+  background: var(--ink);
+  border-color: var(--ink);
+  --fill: var(--accent);
+  --on-fill: #fff;
+}
+.has-gate .site-footer { padding-bottom: 6rem; } /* clear of the button */
+
+/* Strips that sweep across and cover the page, and the canvas with the rocks above them. */
+.sweep { position: fixed; inset: 0; z-index: 30; overflow: clip; touch-action: none; }
+.sweep svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke-width: 190; }
+.sweep path { stroke-dasharray: 1 2; stroke-dashoffset: 1; }
+.sweep .stage { position: absolute; inset: 0 auto auto 0; width: 100vw; height: 100lvh; }
+.strip-orange { stroke: var(--ball-shell); }
+.strip-light { stroke: var(--ball-light); }
+.strip-ink { stroke: var(--ink); }
+.strip-red { stroke: var(--ball-ray); }
+.strip-sky { stroke: var(--brand); stroke-width: 460; }
+
+/* Too short for the text to sit beside Kim: it moves below. */
+@media (max-width: 900px), (max-height: 600px) {
+  .hero-grid { row-gap: clamp(2rem, 6vw, 4rem); min-height: 0; }
+  .hero-main { grid-area: 2 / 1 / 3 / -1; max-width: 34rem; }
+  .hero-ball { margin-block: 0; width: min(62vw, 34rem); translate: -6% 26%; }
+  .hero h1 { padding-bottom: 0.5em; }
+}
+@media (max-width: 760px) {
+  .has-gate .back-button.btn { width: 3rem; padding: 0; }
+  .back-button span { position: absolute; clip-path: inset(50%); }
+  .hero-grid { align-content: space-between; min-height: calc(100svh - var(--nav-height)); }
+  .hero h1 { padding-bottom: clamp(0rem, 100svh - 40.5rem, 1.5em); }
+  .hero-ball { width: min(100vw, 28rem); translate: -4% 12%; }
+  .hero-actions .btn { padding-inline: 1.2rem; font-size: 1rem; }
+}
+@media (max-width: 360px) { .hero-links { column-gap: var(--space-3); } } /* clear of Back to start */
+@media (max-width: 760px) and (max-height: 740px) { .hero-ball { margin-block: -5rem; } }
+
+@media print {
+  .intro, .back-button, .sweep { display: none !important; }
+  .intro-on, .at-hero { overflow: visible; }
+  .has-gate .hero { position: relative; inset: auto; width: auto; height: auto; overflow: clip; }
+  .has-gate .hero-hint { display: none; }
+  .hero-grid { min-height: 0; }
+  .hero h1 { font-size: 3rem; }
+}

@@ -1,0 +1,14 @@
+.skill {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--space-2) var(--gap);
+  align-items: baseline;
+  padding-block: clamp(1.25rem, 2.4vw, 2.25rem);
+  border-top: 1.5px solid var(--line);
+}
+.skill dt { grid-column: 1 / 5; font-size: var(--text-lg); font-weight: 700; letter-spacing: -0.04em; line-height: 1.05; }
+.skill dd { grid-column: 5 / -1; max-width: 40rem; font-size: var(--text-md); font-weight: 500; line-height: 1.35; }
+
+@media (max-width: 760px) {
+  .skill dt, .skill dd { grid-column: 1 / -1; }
+}

@@ -1,0 +1,47 @@
+/* Text starts at column 5; the narrow column on the left holds the short lists. */
+.about-intro, .record {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--space-7) var(--gap);
+}
+.about-text { grid-column: 5 / -1; }
+.about-text p { max-width: var(--measure); color: var(--muted); }
+.about-text p:first-child {
+  max-width: 24em;
+  color: var(--text);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+.about-text p + p { margin-top: var(--space-5); }
+.about-intro > :last-child { grid-area: 1 / 1 / 2 / 5; }
+
+.sub-head { font-size: var(--text-md); font-stretch: 112%; font-weight: 700; }
+.focus li { padding-top: var(--space-3); color: var(--muted); }
+
+.record { margin-top: clamp(5rem, 12vw, 12rem); }
+#experience { grid-column: 5 / -1; }
+#honors { grid-area: 1 / 1 / 2 / 4; }
+@media (min-width: 1081px) {
+  #honors { position: sticky; top: calc(var(--nav-height) + var(--space-6)); align-self: start; }
+}
+
+.role { padding-block: var(--space-6); border-bottom: 1.5px solid var(--line); }
+.role:last-child { border-bottom: 0; }
+.role-dates { margin-bottom: var(--space-2); color: var(--muted); font-size: var(--text-sm); font-weight: 500; }
+.role h4 { font-size: var(--text-lg); font-weight: 700; letter-spacing: -0.035em; }
+.role-org { margin-top: var(--space-1); color: var(--accent); font-weight: 600; }
+.role-note { max-width: var(--measure); margin-top: var(--space-3); color: var(--muted); }
+
+.honor { margin-top: var(--space-5); }
+.honor h4 { font-size: 1.125rem; font-weight: 700; }
+.honor p { margin-top: var(--space-1); color: var(--muted); }
+
+.about-drift { top: 4%; right: 6%; width: clamp(8rem, 14vw, 14rem); }
+
+@media (max-width: 1080px) {
+  .about-drift { top: 0; }
+  .about-text, #experience { grid-column: 1 / -1; }
+  .about-intro > :last-child, #honors { grid-area: auto / 1 / auto / -1; }
+}

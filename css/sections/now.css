@@ -1,0 +1,45 @@
+/* Who I am, what is new, three results. */
+.now-bio {
+  grid-column: 1 / 11;
+  font-size: var(--text-xl);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.14;
+  text-wrap: pretty;
+}
+.now-recent { grid-column: 5 / -1; margin-top: clamp(3rem, 9vw, 9rem); }
+.now-recent h2 { font-size: var(--text-lg); font-stretch: 125%; font-weight: 800; letter-spacing: -0.04em; }
+.now-recent ul { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-6) var(--gap); margin-top: var(--space-5); }
+.now-recent li { color: var(--muted); }
+
+.proof {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  align-items: end;
+  margin-top: clamp(4rem, 10vw, 11rem);
+}
+.proof li { grid-column: span 4; }
+.proof a { display: block; }
+.proof b {
+  display: block;
+  color: var(--accent);
+  font-size: clamp(3.5rem, 7.4vw, 7.5rem);
+  font-stretch: 100%;
+  font-weight: 800;
+  letter-spacing: -0.055em;
+  line-height: 1;
+  white-space: nowrap;
+}
+.proof span { display: block; margin-top: var(--space-3); font-weight: 500; text-underline-offset: 0.3em; }
+.proof a:hover span { text-decoration: underline; }
+
+.now-drift { top: 9%; right: -3rem; width: clamp(9rem, 17vw, 17rem); }
+
+@media (max-width: 860px) {
+  .now-bio, .now-recent { grid-column: 1 / -1; }
+  .now-recent ul { grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
+  .proof { row-gap: var(--space-6); }
+  .proof li { grid-column: 1 / -1; }
+  .now-drift { top: -2rem; }
+}

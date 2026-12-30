@@ -1,0 +1,47 @@
+/* The pieces gather again here as you arrive (js/ball.js). */
+/* Tighter at the top than other sections, so the address is on screen after one click. */
+.contact { isolation: isolate; overflow: clip; padding-top: clamp(3rem, 5vw, 5rem); }
+.contact .section-head { margin-bottom: clamp(2rem, 4vw, 4rem); }
+.contact .wrap { z-index: 1; }
+.contact .stage { mask-image: linear-gradient(#000 calc(100% - 9rem), transparent); } /* the shadow ends before the footer */
+.contact-ball {
+  position: absolute;
+  right: -6vw;
+  bottom: 4%;
+  width: min(48vw, 46rem);
+}
+.contact-title {
+  max-width: 11em;
+  font-size: clamp(2rem, 1rem + 4.2vw, 5rem);
+  font-weight: 700;
+  letter-spacing: -0.05em;
+  line-height: 0.98;
+  text-wrap: balance;
+}
+.contact-text { max-width: 44ch; margin-top: var(--space-5); font-size: var(--text-md); line-height: 1.4; }
+.contact-email {
+  display: inline-block;
+  margin-top: var(--space-5);
+  padding-block: var(--space-2);
+  color: var(--accent);
+  font-size: clamp(1.375rem, 0.75rem + 2.4vw, 2.75rem);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+  user-select: text;
+  transition: text-underline-offset var(--ease);
+}
+.contact-email:hover { text-underline-offset: 0.3em; }
+.contact-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-top: var(--space-5); }
+.contact-status { min-height: 1.6em; margin-top: var(--space-2); }
+
+.lost { display: grid; align-content: center; overflow-x: clip; }
+.lost p:first-child { margin-bottom: var(--space-4); font-weight: 700; }
+
+@media (max-width: 960px) {
+  .lost .ball { display: none; }
+  .contact { padding-bottom: calc(var(--section) + 62vw); }
+  .contact-ball { right: 50%; bottom: 3rem; width: min(76vw, 30rem); translate: 50% 0; }
+}

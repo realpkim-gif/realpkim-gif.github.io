@@ -1,0 +1,100 @@
+/* Design tokens: every color, type size and spacing step used on the site.
+   One dominant color, flat everywhere: no gradients, no black. */
+:root {
+  color-scheme: light;
+
+  /* Color. One dominant color (--brand) floods the hero, skills and contact; the 3D ball
+     carries the only other one. Text colors are 4.5:1 or better where they are used. */
+  --brand: #4cc3ff;
+  --on-brand: #06264f;
+  --ink: #06264f;
+  --paper: #f8fcff;
+  --tint: #d9f1ff;
+
+  --bg: var(--paper);
+  --surface: #fff;
+  --text: var(--ink);
+  --muted: #3d5677;
+  --line: #bcdcf0;
+  --control: #56779c;
+  --accent: #0062ad; /* links and marks on light backgrounds */
+  --on-accent: #fff;
+  --fill: var(--ink); /* what a button fills with, from the cursor outward */
+  --on-fill: #fff;
+
+  /* The 3D planet (read by js/ball.js) */
+  --ball-shell: #ff7600; /* land: main, light, dark */
+  --ball-light: #ffd79a;
+  --ball-dark: #a63a00;
+  --ball-mantle: #ff9a2e; /* layers inside, from the crust down */
+  --ball-inside: #fff0d2;
+  --ball-core: #fff6dc;
+  --ball-scatter: #ff9a3d; /* light passing through the thin edges */
+  --ball-shadow: #0a5fa8;
+  --ball-ray-deep: #b81400; /* light rays before the burst: blood orange, orange, near the core */
+  --ball-ray: #ff4a0d;
+  --ball-ray-hot: #ff9a35;
+
+  /* Type: one family. Display text uses its widest, heaviest cut. */
+  --font: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --text-sm: 0.9375rem;
+  --text-base: clamp(1.0625rem, 1rem + 0.2vw, 1.1875rem);
+  --text-md: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+  --text-lg: clamp(1.5rem, 1.1rem + 1.6vw, 2.5rem);
+  --text-xl: clamp(1.625rem, 0.9rem + 3vw, 3.5rem);
+  --text-2xl: clamp(2.625rem, 1rem + 7vw, 7.5rem);
+  --measure: 58ch;
+
+  /* Spacing */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2.5rem;
+  --space-7: 4rem;
+  --space-8: 6rem;
+  --section: clamp(6rem, 13vw, 13rem);
+
+  /* Sizing */
+  --page: 88rem;
+  --gap: clamp(1rem, 2.2vw, 2rem);
+  --pad: clamp(1.5rem, 3.2vw, 3rem);
+  --gutter: clamp(1rem, 4.5vw, 4rem);
+  --nav-height: 4.5rem;
+  --target: 2.75rem; /* 44px: smallest interactive target */
+  --radius: 1.25rem;
+
+  /* Colored shadows, never gray. */
+  --shadow: 0 2.5rem 4rem -2rem rgb(6 70 130 / 0.3), 0 0.5rem 1.25rem -0.5rem rgb(6 70 130 / 0.16);
+
+  --ease: 0.25s ease;
+}
+
+/* Flooded sections swap the roles; everything inside follows. */
+.on-brand {
+  --bg: var(--brand);
+  --text: var(--on-brand);
+  --muted: var(--on-brand);
+  --line: color-mix(in srgb, var(--on-brand) 30%, var(--brand));
+  --control: var(--on-brand);
+  --accent: var(--on-brand);
+  --fill: #fff;
+  --on-fill: var(--ink);
+}
+.on-tint { --bg: var(--tint); --line: #a5d3ee; }
+
+.on-brand, .on-tint { background: var(--bg); color: var(--text); }
+
+/* Printed copies: dark ink on white paper. */
+@media print {
+  :root, .on-brand, .on-tint {
+    --bg: #fff;
+    --surface: #fff;
+    --text: #14171a;
+    --muted: #434b5a;
+    --line: #cfd4dc;
+    --accent: #1240cc;
+    --shadow: none;
+  }
+}
