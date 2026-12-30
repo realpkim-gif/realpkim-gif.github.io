@@ -1,50 +1,31 @@
-/* "Copy email", and "Email me", which copies the address too: with no email app set up, a
-   mail link does nothing. The address itself is plain HTML and works without this. */
+/* The email address in Get in touch. A click also copies it. On a computer with no email app set up, a mail link does
+   nothing at all, so there it opens a new message in Gmail, and offers Outlook and the email app under it.
+   Phones always have an email app. It is plain HTML and works without this. */
 (() => {
   "use strict";
 
-  const button = document.getElementById("copy-email");
-  const status = document.getElementById("copy-status");
   const address = document.getElementById("email-address");
+  const status = document.getElementById("contact-status");
   const email = address.textContent.trim();
+  const mail = address.href;
+  const onComputer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  const to = encodeURIComponent(email);
 
-  const selectAddress = () => {
-    const range = document.createRange();
-    range.selectNodeContents(address);
-    const selection = window.getSelection();
-    selection.removeAllRanges();
-    selection.addRange(range);
-  };
+  const newTab = (link, href) => Object.assign(link, { href, target: "_blank", rel: "noopener noreferrer" });
+  const linkTo = (text, href) => Object.assign(document.createElement("a"), { textContent: text, href });
 
-  // Older browsers and blocked clipboards: copy the selected address instead.
-  const copySelection = () => {
-    selectAddress();
-    try {
-      return document.execCommand("copy");
-    } catch {
-      return false;
+  if (onComputer) {
+    newTab(address, `https://mail.google.com/mail/?view=cm&fs=1&to=${to}`);
+    address.append(Object.assign(document.createElement("span"), { className: "visually-hidden", textContent: " (opens Gmail in new tab)" }));
+  }
+
+  address.addEventListener("click", async () => {
+    const copied = await navigator.clipboard?.writeText(email).then(() => " The address is copied too.", () => "") ?? "";
+    if (!onComputer) {
+      status.textContent = `Opening your email app.${copied}`;
+      return;
     }
-  };
-
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(email);
-      return true;
-    } catch {
-      return copySelection();
-    }
-  };
-
-  button.addEventListener("click", async () => {
-    status.textContent = "";
-    const copied = await copy();
-    status.textContent = copied
-      ? "Email address copied."
-      : "Copying is blocked here. The address is selected: press Ctrl+C or ⌘C.";
-  });
-  button.hidden = false;
-
-  document.getElementById("email-me").addEventListener("click", async () => {
-    if (await copy()) status.textContent = "Opening your email app. The address is copied too, in case nothing opens.";
+    const outlook = newTab(linkTo("Outlook"), `https://outlook.live.com/mail/0/deeplink/compose?to=${to}`);
+    status.replaceChildren(`Gmail opens in a new tab.${copied} Not on Gmail? Use `, outlook, " or ", linkTo("your email app", mail), ".");
   });
 })();

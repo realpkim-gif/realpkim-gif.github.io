@@ -65,8 +65,8 @@
   --target: 2.75rem; /* 44px: smallest interactive target */
   --radius: 1.25rem;
 
-  /* Colored shadows, never gray. */
-  --shadow: 0 2.5rem 4rem -2rem rgb(6 70 130 / 0.3), 0 0.5rem 1.25rem -0.5rem rgb(6 70 130 / 0.16);
+  /* Colored shadows, never gray. They fall to the lower right, as the planet's do: its light comes from the upper left. */
+  --shadow: 1.25rem 2.5rem 4rem -2rem rgb(6 70 130 / 0.3), 0.25rem 0.5rem 1.25rem -0.5rem rgb(6 70 130 / 0.16);
 
   --ease: 0.25s ease;
 }

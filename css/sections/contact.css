@@ -1,6 +1,7 @@
 /* The pieces gather again here as you arrive (js/ball.js). */
 /* Tighter at the top than other sections, so the address is on screen after one click. */
-.contact { isolation: isolate; overflow: clip; padding-top: clamp(3rem, 5vw, 5rem); }
+/* The blue starts a little higher, so stopping just short of the section leaves no white strip under the menu bar. */
+.contact { isolation: isolate; overflow: clip; padding-top: clamp(3rem, 5vw, 5rem); box-shadow: 0 -1rem 0 var(--brand); }
 .contact .section-head { margin-bottom: clamp(2rem, 4vw, 4rem); }
 .contact .wrap { z-index: 1; }
 .contact .stage { mask-image: linear-gradient(#000 calc(100% - 9rem), transparent); } /* the shadow ends before the footer */
@@ -35,7 +36,7 @@
 }
 .contact-email:hover { text-underline-offset: 0.3em; }
 .contact-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-top: var(--space-5); }
-.contact-status { min-height: 1.6em; margin-top: var(--space-2); }
+.contact-status { max-width: 44ch; min-height: 3.2em; margin-top: var(--space-4); }
 
 .lost { display: grid; align-content: center; overflow-x: clip; }
 .lost p:first-child { margin-bottom: var(--space-4); font-weight: 700; }

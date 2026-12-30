@@ -17,7 +17,8 @@
       .from(".name-first", { opacity: 0, xPercent: -14 })
       .from(".name-last", { opacity: 0, xPercent: 22 }, 0.12)
       .from(".hero-ball img", { opacity: 0, duration: 0.8, clearProps: "opacity" }, 0.2)
-      .from(".hero-main > *", { opacity: 0, y: 28, duration: 0.8, stagger: 0.07, clearProps: "opacity,transform" }, 0.45);
+      .from(".hero-main > *", { opacity: 0, y: 28, duration: 0.8, stagger: 0.07, clearProps: "opacity,transform" }, 0.45)
+      .from(".hero-next", { opacity: 0, y: 28, duration: 0.8, clearProps: "opacity,transform" }, 0.8);
   };
 
   gsap.matchMedia().add("(prefers-reduced-motion: no-preference)", () => {
@@ -31,6 +32,7 @@
       .to(".name-last", { x: () => window.innerWidth * 0.14, y: () => window.innerHeight * -0.06 }, 0)
       .to(".hero-main", { y: () => window.innerHeight * -0.12 }, 0);
     window.heroGate.watch((gone) => apart.progress(gone));
+    window.addEventListener("resize", () => apart.progress(0).invalidate().progress(window.heroGate.gone)); // a phone turned on its side
   });
 
   // Cursor depth: the back word moves with the far wall, the front word against it.

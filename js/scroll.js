@@ -15,7 +15,13 @@
   // One requestAnimationFrame loop: GSAP's ticker drives Lenis when GSAP is present.
   if (useTicker) {
     gsap.ticker.add((time) => lenis.raf(time * 1000));
-    gsap.ticker.lagSmoothing(0);
+    // GSAP's lag smoothing stays on: after a visit to another tab, animations go on where they stopped.
   }
   if (ScrollTrigger) lenis.on("scroll", ScrollTrigger.update);
+
+  // Lenis measures the page as its scrollbar appears, while the page still slides in and is taller. It measures again once
+  // the page is in place, or the bottom would seem to stick.
+  window.heroGate?.watch(() => {
+    if (!document.documentElement.classList.contains("gate-moving")) lenis.resize();
+  });
 })();
