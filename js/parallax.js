@@ -1,8 +1,8 @@
-/* Scroll-driven layers (GSAP + ScrollTrigger): loose pieces, headings, the bio and figures. */
+/* Scroll-driven layers (GSAP + ScrollTrigger): loose pieces and headings. */
 (() => {
   "use strict";
 
-  const { gsap, ScrollTrigger, SplitText } = window;
+  const { gsap, ScrollTrigger } = window;
   if (!gsap || !ScrollTrigger) return;
   gsap.registerPlugin(ScrollTrigger);
 
@@ -23,20 +23,5 @@
         scrollTrigger: { trigger: heading, start: "top bottom", end: "top 45%", scrub: 0.4 },
       });
     });
-
-    // The bio inks in word by word, at reading speed.
-    if (SplitText) {
-      gsap.registerPlugin(SplitText);
-      document.fonts.ready.then(() => {
-        const bio = document.querySelector("[data-read]");
-        SplitText.create(bio, {
-          type: "words", autoSplit: true,
-          onSplit: ({ words }) => gsap.from(words, {
-            opacity: 0.18, stagger: 0.1, ease: "none",
-            scrollTrigger: { trigger: bio, start: "top 82%", end: "bottom 62%", scrub: 0.4 },
-          }),
-        });
-      });
-    }
   });
 })();

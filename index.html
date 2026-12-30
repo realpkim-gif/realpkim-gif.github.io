@@ -59,7 +59,10 @@
       "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.core.min.js": "sha384-/G9KyhRndq5peZHkugkg7ilFZtpCWJ+pcSqJV3w6O25tUsZpFYX6tZVuEXKSKZGh",
       "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/loaders/EXRLoader.js": "sha256-yEG1VTCJCowgqHJocBlcLsH7r/hXevLYS3tlH+r0rbA=",
       "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/libs/fflate.module.js": "sha256-UffjirOyx7S7VfVJIsShrb0tY0QjZxtzM05Ss5w1Ac0=",
-      "https://cdn.jsdelivr.net/npm/@pmndrs/assets@1.7.0/hdri/studio.exr.js": "sha256-vbxFAnmMSTELRuV/J/+oUyp/CnwvZwg2ITK+Il8M/b0="
+      "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/shaders/HorizontalBlurShader.js": "sha384-ujvLKeIt1zsm3yJfWUaU235D0tWuIpGDIw9Ttae5z8l0gvbw/63FjasbFqUk/m0W",
+      "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/shaders/VerticalBlurShader.js": "sha384-ldMA7T+z/2VTCqMsSzsweCYiiQoIa2ZtVe+MUkm65kIcjxAuQOiHFK2YcM1lASMa",
+      "https://cdn.jsdelivr.net/npm/@pmndrs/assets@1.7.0/hdri/studio.exr.js": "sha256-vbxFAnmMSTELRuV/J/+oUyp/CnwvZwg2ITK+Il8M/b0=",
+      "https://cdn.jsdelivr.net/npm/@zumer/snapdom@3.12.0/dist/snapdom.mjs": "sha384-7LOvFHantMOAkIbcF9FWrTa5b43MpxtZHmgNpoMTpODuusX16zPgLNMUL8SjaqfE"
     }
   }
   </script>
@@ -86,9 +89,9 @@
   <script defer src="https://cdn.jsdelivr.net/npm/lenis@1.3.32/dist/lenis.min.js" integrity="sha384-RQrdVij4tV17GVCNldm7ZbzebBRU7iihAQXwoA4F85FcNnzI8ONL7CQz4U/GWj1D" crossorigin="anonymous"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js" integrity="sha384-3vCAhD+a3BOliP3QqjQINn6ZWiZxoqu0WFxX5ZQZgqekDZuSb1mJBrrLMmu94H8f" crossorigin="anonymous"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js" integrity="sha384-H2WL1iy/jKQQ7MTHU2hskZKNHTYWWD/KgKE1vCNnaWY8An2ESTh23KN/fTp8XS3j" crossorigin="anonymous"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/SplitText.min.js" integrity="sha384-e98MX/fxZrUXA/6T+aCptryLfHgR2FpEmWxDbbPloHT0Qg79dEXKdLJ/iwD2lzxs" crossorigin="anonymous"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/vanilla-tilt@1.8.1/dist/vanilla-tilt.min.js" integrity="sha384-0k1dj5tm+KUH/4vkNk/i90XsjDA8Ltmt+ybcrFoH4t0dgv/WZsPpVBnkhcroX8UL" crossorigin="anonymous"></script>
   <script defer src="js/scroll.js"></script>
+  <script defer src="js/sound.js"></script>
   <script defer src="js/ball.js"></script>
   <script defer src="js/hero.js"></script>
   <script defer src="js/reveal.js"></script>
@@ -122,6 +125,8 @@
   <symbol id="icon-external" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></symbol>
   <symbol id="icon-down" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
   <symbol id="icon-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="icon-sound" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></symbol>
+  <symbol id="icon-mute" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM16 9.5l5 5M21 9.5l-5 5"/></symbol>
   <symbol id="icon-mail" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 7l9 6 9-6"/></symbol>
 </svg>
 
@@ -145,9 +150,10 @@
   </nav>
 </header>
 
-<!-- Opening: a click target over the hero while the ball waits (js/ball.js) -->
+<!-- Opening: it covers the hero while the planet waits, and the round button lies right over the planet (js/ball.js) -->
 <div class="intro" id="intro">
-  <button class="intro-enter" type="button">Click or press any key to enter</button>
+  <button class="intro-enter" type="button" aria-labelledby="intro-hint"></button>
+  <p class="intro-hint" id="intro-hint">Click the planet to enter</p>
 </div>
 
 <main id="main" tabindex="-1">
@@ -161,11 +167,6 @@
       <div class="hero-main">
         <p class="hero-eyebrow">ML Researcher · Student Developer · Peddie ’29</p>
         <p class="hero-headline">I build and compare ML models to see what <span>actually works</span>.</p>
-        <div class="hero-actions">
-          <a class="btn btn-primary" href="#content">Explore<svg class="icon" aria-hidden="true"><use href="#icon-down"/></svg></a>
-          <a class="btn" href="#work">View my work</a>
-        </div>
-        <p class="hero-hint">Press Explore to start scrolling</p>
         <div class="link-row hero-links">
           <a class="link" href="https://github.com/realpkim-gif" target="_blank" rel="noopener noreferrer">GitHub<svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg><span class="visually-hidden"> (opens in new tab)</span></a>
           <a class="link" href="https://www.linkedin.com/in/patrick-kim-10852a413" target="_blank" rel="noopener noreferrer">LinkedIn<svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg><span class="visually-hidden"> (opens in new tab)</span></a>
@@ -173,16 +174,22 @@
         </div>
       </div>
     </div>
+    <!-- The way on: this screen does not scroll (js/gate.js) -->
+    <div class="hero-next">
+      <p>Select below to continue</p>
+      <a class="btn" href="#content">View my work<svg class="icon" aria-hidden="true"><use href="#icon-down"/></svg></a>
+    </div>
   </section>
 
   <!-- Everything below the hero -->
   <div class="page" id="content">
+  <a class="page-up" href="#top"><svg class="icon" aria-hidden="true"><use href="#icon-up"/></svg>Go back up</a>
 
   <!-- Now: who I am, what is new, three results -->
   <section class="section now" id="now" aria-labelledby="now-title">
     <img class="drift now-drift" src="assets/images/shard-1.webp" width="420" height="420" alt="" loading="lazy" data-drift="-34">
     <div class="wrap grid">
-      <p class="now-bio" data-read>I’m Patrick Kim, a student researcher at The Peddie School and Machine Learning Researcher at Kean University. I build and evaluate AI systems—from LLMs and NLP pipelines to deployed computer vision tools—and lead ML/AI initiatives in my community.</p>
+      <p class="now-bio">I’m Patrick Kim, a student researcher at The Peddie School and Machine Learning Researcher at Kean University. I build and evaluate AI systems—from LLMs and NLP pipelines to deployed computer vision tools—and lead ML/AI initiatives in my community.</p>
       <div class="now-recent" data-reveal>
         <h2 id="now-title">Recently</h2>
         <ul>
@@ -580,7 +587,7 @@
         <div class="skill"><dt>NLP &amp; LLMs</dt><dd>LLMs · BERT · spaCy · Stanza · Flair · TextBlob · lexicon-based sentiment (AFINN, NRC, SentiWordNet)</dd></div>
         <div class="skill"><dt>Computer vision</dt><dd>OpenCV · image classification &amp; object detection</dd></div>
         <div class="skill"><dt>Data</dt><dd>pandas · numpy</dd></div>
-        <div class="skill"><dt>Visualization</dt><dd>matplotlib</dd></div>
+        <div class="skill"><dt>Visualization</dt><dd>matplotlib · seaborn</dd></div>
         <div class="skill"><dt>Web &amp; databases</dt><dd>HTML · CSS · JavaScript · SQL</dd></div>
       </dl>
     </div>
@@ -669,14 +676,10 @@
       <p class="contact-text">I welcome research collaborations, engineering discussions, opportunities, and feedback on my work. Email is the fastest way to reach me.</p>
       <a class="contact-email" id="email-address" href="mailto:real.pkim@gmail.com">real.pkim<wbr>@gmail<wbr>.com</a>
       <div class="contact-actions">
-        <a class="btn btn-primary" id="email-me" href="mailto:real.pkim@gmail.com"><svg class="icon" aria-hidden="true"><use href="#icon-mail"/></svg>Email me</a>
-        <button class="btn" id="copy-email" type="button" hidden>Copy email</button>
+        <a class="btn btn-primary" href="https://www.linkedin.com/in/patrick-kim-10852a413" target="_blank" rel="noopener noreferrer">LinkedIn<svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg><span class="visually-hidden"> (opens in new tab)</span></a>
+        <a class="btn" href="https://github.com/realpkim-gif" target="_blank" rel="noopener noreferrer">GitHub<svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg><span class="visually-hidden"> (opens in new tab)</span></a>
       </div>
-      <p class="contact-status" id="copy-status" role="status"></p>
-      <div class="link-row contact-links">
-        <a class="link" href="https://www.linkedin.com/in/patrick-kim-10852a413" target="_blank" rel="noopener noreferrer">LinkedIn<svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg><span class="visually-hidden"> (opens in new tab)</span></a>
-        <a class="link" href="https://github.com/realpkim-gif" target="_blank" rel="noopener noreferrer">GitHub<svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg><span class="visually-hidden"> (opens in new tab)</span></a>
-      </div>
+      <p class="contact-status" id="contact-status" role="status"></p>
     </div>
   </section>
 
@@ -685,6 +688,9 @@
 
 <!-- Without the 3D planet this link simply scrolls up. With it, js/ball.js replays the opening. -->
 <a class="btn back-button" id="back-to-start" href="#top"><svg class="icon" aria-hidden="true"><use href="#icon-up"/></svg><span>Back to start</span></a>
+
+<!-- js/sound.js shows it. The sound itself starts with the first click or key press, as browsers ask. -->
+<button class="btn sound-button" id="sound-toggle" type="button" hidden><svg class="icon" aria-hidden="true"><use href="#icon-mute"/></svg><span>Sound: Off</span></button>
 
 <footer class="site-footer on-brand">
   <div class="wrap footer-row">
@@ -698,18 +704,8 @@
   </div>
 </footer>
 
-<!-- Back to start: the strips and rocks that sweep the page away (js/ball.js) -->
+<!-- Back to start: the page curls into the planet in here (js/ball.js, js/warp.js) -->
 <div class="sweep" id="sweep" aria-hidden="true" hidden>
-  <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
-    <path class="strip-orange" d="M-300 760C200 980 520 120 900 330S1300 940 1950 420" pathLength="1"/>
-    <path class="strip-light" d="M1950 40C1350-160 1240 560 800 470S260-60-350 250" pathLength="1"/>
-    <path class="strip-ink" d="M-300 330C260 60 420 820 860 700S1350 80 1950 700" pathLength="1"/>
-    <path class="strip-red" d="M1900 960C1500 520 1050 1060 700 780S330 260-300 560" pathLength="1"/>
-    <path class="strip-sky" d="M-450 420C100-260 700 360 1050 40S1600-300 2050-60" pathLength="1"/>
-    <path class="strip-sky" d="M2050 240C1600 0 1400 340 1050 340S100 40-450 720" pathLength="1"/>
-    <path class="strip-sky" d="M-450 1020C100 340 700 960 1050 640S1600 300 2050 540" pathLength="1"/>
-    <path class="strip-sky" d="M2050 840C1600 600 1400 940 1050 940S100 640-450 1320" pathLength="1"/>
-  </svg>
   <div class="stage" data-stage="sweep"></div>
 </div>
 

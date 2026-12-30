@@ -112,8 +112,32 @@
 }
 
 /* ---------- Sections ---------- */
-.section { position: relative; padding-block: var(--section); }
+.section { position: relative; padding-block: var(--section); scroll-margin-top: calc(-1 * var(--space-4)); } /* links stop with the section right under the navbar */
 main { overflow-x: clip; }
+
+/* The way back to the name page: a long, thin tab hanging from the page's top edge. */
+.page-up {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  width: min(38rem, 60vw);
+  min-height: 2.25rem;
+  margin-inline: auto;
+  color: #fff;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-decoration: none;
+  background: var(--ink);
+  border-radius: 0 0 99rem 99rem;
+  transition: background-color 0.2s;
+}
+@media (hover: hover) { .page-up:hover { background: var(--accent); } }
+@media (pointer: coarse) { .page-up { min-height: var(--target); } } /* tall enough for a finger */
+@media print { .page-up { display: none; } }
 .section .wrap { position: relative; }
 .section-head { margin-bottom: clamp(3rem, 7vw, 7rem); }
 .section-head h2 {
